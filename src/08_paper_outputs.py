@@ -4,6 +4,7 @@ every number is read from results/tables (nothing is typed by hand).
 Outputs: tables/paper_table1_cohort.csv, paper_table2_accuracy.csv,
          paper_table3_missing_information.csv (named missing fields),
          paper_table3b_hidden_sections.csv, paper_table3c_records_as_they_are.csv,
+         paper_table3d_loss_decomposition.csv, paper_table3e_section_values.csv,
          paper_table4_reliability_explanation_controls.csv, results/methods_draft.md
 """
 import importlib.metadata
@@ -60,6 +61,16 @@ def row(df, **match):
     return m.iloc[0]
 
 
+def pts(r, col):
+    """Accuracy difference in percentage points with its 95% interval (table cells)."""
+    return f"{100 * r[col]:.1f} ({100 * r[col + '_ci_low']:.1f} to {100 * r[col + '_ci_high']:.1f})"
+
+
+def ptw(r, col):
+    """The same, worded for running text."""
+    return f"{100 * r[col]:.1f} points (95% interval {100 * r[col + '_ci_low']:.1f} to {100 * r[col + '_ci_high']:.1f})"
+
+
 if __name__ == "__main__":
     software = (f"Python {sys.version_info.major}.{sys.version_info.minor}.{sys.version_info.micro} with scikit-learn "
                 f"{importlib.metadata.version('scikit-learn')}, pandas {importlib.metadata.version('pandas')}, NumPy "
@@ -79,6 +90,9 @@ if __name__ == "__main__":
     qcur, qcmp, qfirst, temps = load("questions_curve"), load("questions_comparison"), load("questions_first_choice"), load("missing_recalibration")
     vt, vs, vr = load("validation_temporal"), load("validation_temporal_shortlists"), load("validation_regional")
     leakage, bmi, inv = load("leakage_check"), load("bmi_flag_audit"), load("cart_invariance_check")
+    dec, lat, lsum = load("missing_loss_decomposition"), load("missing_lattice"), load("missing_lattice_summary")
+    vals, inter = load("missing_section_values"), load("missing_section_interactions")
+    unav, usum = load("reliability_unavailable_sections"), load("reliability_unavailable_summary")
     C = mu.LEVEL1_CLASSES
 
     # ---------- Table 1: cohort ----------
@@ -150,6 +164,33 @@ if __name__ == "__main__":
                      **{f"accuracy, true {mu.CLASS_LABELS[c].lower()}": f"{100 * r['accuracy_true_' + c]:.1f}%" for c in C}})
     pd.DataFrame(rows).to_csv(T / "paper_table3b_hidden_sections.csv", index=False)
 
+    # Table 3d: where the loss comes from (reference: standard model on complete records).
+    dnr = dec[dec["handling"] == "not_recorded"].set_index("hidden_at_test_time")
+    dwm = dec[dec["handling"] == "withheld_model"].set_index("hidden_at_test_time")
+    rows = []
+    for key in dnr.index:
+        r, w = dnr.loc[key], dwm.loc[key]
+        share = "" if pd.isna(r["handling_share_of_loss_pct"]) else \
+            f"{r['handling_share_of_loss_pct']:.0f}% ({r['handling_share_ci_low']:.0f} to {r['handling_share_ci_high']:.0f})"
+        rows.append({"hidden at test time": key, "loss, read as left blank (points)": pts(r, "total_loss"),
+                     "information loss: dedicated model (points)": pts(r, "information_loss"),
+                     "misreading loss (points)": pts(r, "handling_loss"), "misreading share of the loss": share,
+                     "loss, withholding-trained model (points)": pts(w, "total_loss")})
+    pd.DataFrame(rows).to_csv(T / "paper_table3d_loss_decomposition.csv", index=False)
+
+    # Table 3e: value of each section over all 256 combinations (withholding-trained model).
+    rows = []
+    for _, r in vals.iterrows():
+        is_total = str(r["section"]).startswith("All eight")
+        rows.append({"section": r["section"], "rank": "" if is_total else int(r["shapley_rank"]),
+                     "Shapley value, accuracy points (95% CI)": pts(r, "shapley_accuracy"),
+                     "gain as the only section (points)": "" if is_total else pts(r, "alone_accuracy"),
+                     "loss when only it is hidden (points)": "" if is_total else pts(r, "leave_one_out_accuracy"),
+                     "dedicated model: gain alone / loss when hidden (points)": "" if is_total else
+                     f"{100 * r['dedicated_alone_accuracy']:.1f} / {100 * r['dedicated_leave_one_out_accuracy']:.1f}",
+                     "Shapley value, log-loss reduction": f"{r['shapley_log_loss_reduction']:.4f}"})
+    pd.DataFrame(rows).to_csv(T / "paper_table3e_section_values.csv", index=False)
+
     # ---------- Numbers for the draft ----------
     L1 = acc[acc["level"] == "Level1"]
     hg = {fs: row(L1, model="HistGB", feature_set=fs) for fs in names}
@@ -203,6 +244,45 @@ if __name__ == "__main__":
     lk = leak.set_index("inputs")
     n_c66 = int(robi.loc[("within cart 2966 (cardiac vs non-cardiac)", "M0_base"), "n"])
 
+    # Where the loss comes from, all combinations, section values, shortlists with unavailable sections.
+    d_ev, w_ev = dnr.loc[every], dwm.loc[every]
+    d_life, d_med = dnr.loc[life], dnr.loc["All medical sections"]
+    lsum["sections_available"] = lsum["sections_available"].astype(str)
+    usum["sections_available"] = usum["sections_available"].astype(str)
+    INC = "0 to 7 (any section unavailable)"
+    l_inc = lsum.set_index("sections_available").loc[INC]
+    n_combo, n_ded = len(lat), int(lat["dedicated_model_fitted"].sum())
+    v8 = vals[~vals["section"].astype(str).str.startswith("All eight")].sort_values("shapley_rank")
+    v_tot = vals[vals["section"].astype(str).str.startswith("All eight")].iloc[0]
+    overl = inter[inter["reading"] == "overlapping information"].sort_values("interaction_accuracy")
+    compl = inter[inter["reading"] == "complementary"].sort_values("interaction_accuracy", ascending=False)
+    usi = usum.set_index(["model", "calibration", "sections_available"])
+    u_cc = {m: usi.loc[(m, "complete records", INC)] for m in ["standard_left_blank", "withheld_model"]}
+    same = unav[unav["calibration"] == "same sections withheld"]
+    same_cov = same.groupby("model")["coverage_pct"].agg(["min", "max"])
+    full_cid = int(unav["combination_id"].max())
+    u_full = same[same["combination_id"] == full_cid].set_index("model")
+    u_none = same[same["combination_id"] == 0].set_index("model")
+    share_ev = (f"or {d_ev['handling_share_of_loss_pct']:.0f}% of the loss (95% interval {d_ev['handling_share_ci_low']:.0f} "
+                f"to {d_ev['handling_share_ci_high']:.0f}%)") if pd.notna(d_ev["handling_share_of_loss_pct"]) else "a share that could not be estimated"
+    if len(overl):
+        o1 = overl.iloc[0]
+        overlap_text = (f"{len(overl)} of {len(inter)} pairs of sections carried clearly overlapping information, the strongest being "
+                        f"{o1['section_a'].lower()} and {o1['section_b'].lower()} ({100 * o1['interaction_accuracy']:+.1f} points)")
+    else:
+        overlap_text = f"no pair of sections out of {len(inter)} carried clearly overlapping information"
+    harm_text = "".join(
+        f" {r['section']} had a clearly negative value ({100 * r['shapley_accuracy']:.1f} points, 95% interval "
+        f"{100 * r['shapley_accuracy_ci_low']:.1f} to {100 * r['shapley_accuracy_ci_high']:.1f}): adding it lowered accuracy on average, "
+        f"and it also lowered the accuracy of the dedicated model when it was the only section available "
+        f"({100 * r['dedicated_alone_accuracy']:+.1f} points)."
+        for _, r in v8[v8["shapley_accuracy_ci_high"] < 0].iterrows())
+    compl_text = f"{len(compl)} pair{'s were' if len(compl) != 1 else ' was'} clearly complementary"
+    if len(compl):
+        c1 = compl.iloc[0]
+        compl_text += (f", the strongest being {c1['section_a'].lower()} and {c1['section_b'].lower()} "
+                       f"({100 * c1['interaction_accuracy']:+.1f} points)")
+
     # ---------- Table 4: reliability, explanation, controls ----------
     t4 = [
         ("Reliability", "Expected calibration error, standard model (range over classes)", f"{cal_s['expected_calibration_error'].min():.3f} to {cal_s['expected_calibration_error'].max():.3f}"),
@@ -229,6 +309,26 @@ if __name__ == "__main__":
          f"{pct(s.loc[(every, 'multiple_imputation'), 'accuracy'])} / {pct(s.loc[(every, 'withheld_model'), 'accuracy'])}"),
         ("Missing information", "Accuracy after 2 questions from age and sex: model-chosen / fixed order / random order",
          f"{pct(qc.loc[('guided', 2), 'accuracy'])} / {pct(qc.loc[('fixed', 2), 'accuracy'])} / {pct(qc.loc[('random', 2), 'accuracy'])}"),
+    ]
+    t4 += [
+        ("Missing information", "Every section hidden, read as left blank: loss / information loss / misreading loss (points)",
+         f"{100 * d_ev['total_loss']:.1f} / {100 * d_ev['information_loss']:.1f} / {100 * d_ev['handling_loss']:.1f}"),
+        ("Missing information", f"Incomplete combinations of sections ({int(l_inc['n_combinations'])}): withholding-trained model above the naive handling, 95% interval above 0",
+         f"{int(l_inc['withheld_better_ci_n'])}"),
+        ("Missing information", "Incomplete combinations where the naive handling falls below age and sex alone (point estimate / 95% interval below 0)",
+         f"{int(l_inc['standard_below_age_sex_n'])} / {int(l_inc['standard_below_age_sex_ci_n'])}"),
+        ("Missing information", f"Withholding-trained minus dedicated model over {int(l_inc['n_with_dedicated_model'])} incomplete combinations: mean (range), points",
+         f"{100 * l_inc['mean_withheld_minus_dedicated']:+.1f} ({100 * l_inc['min_withheld_minus_dedicated']:+.1f} to {100 * l_inc['max_withheld_minus_dedicated']:+.1f})"),
+        ("Missing information", "Largest Shapley value of a section over all combinations (accuracy points, 95% CI)",
+         f"{v8.iloc[0]['section']}: {pts(v8.iloc[0], 'shapley_accuracy')}"),
+        ("Reliability", "90% shortlists over incomplete combinations, threshold set on complete records: coverage, naive / withholding-trained",
+         f"{u_cc['standard_left_blank']['coverage_min_pct']:.1f}% to {u_cc['standard_left_blank']['coverage_max_pct']:.1f}% / "
+         f"{u_cc['withheld_model']['coverage_min_pct']:.1f}% to {u_cc['withheld_model']['coverage_max_pct']:.1f}%"),
+        ("Reliability", "90% shortlists over all combinations, threshold set with the same sections withheld: coverage, naive / withholding-trained",
+         f"{same_cov.loc['standard_left_blank', 'min']:.1f}% to {same_cov.loc['standard_left_blank', 'max']:.1f}% / "
+         f"{same_cov.loc['withheld_model', 'min']:.1f}% to {same_cov.loc['withheld_model', 'max']:.1f}%"),
+        ("Reliability", "Average 90% shortlist length, same sections withheld: complete record / every section hidden (withholding-trained model)",
+         f"{u_full.loc['withheld_model', 'mean_shortlist_size']:.2f} / {u_none.loc['withheld_model', 'mean_shortlist_size']:.2f}"),
     ]
     t4 += [
         ("Explanation", "Share of the lifestyle AUC gain from the blank pattern alone (gradient boosting)", f"{sh_l['auc_share_blank_pattern_pct']:.0f}%"),
@@ -271,8 +371,10 @@ Inputs were built as nested sets: M0, age and sex (2 inputs); M1, M0 plus lifest
 ## Missing information
 A section can be in three states: recorded; left blank by the investigator; or not available to the model. We compared five ways of handling a section that is not available: (1) present it as left blank; (2) fill in the typical value of the training fold; (3) multiple imputation by nearest-neighbour hot-deck, in which three donors drawn from the ten training people most similar on the available inputs supply the hidden sections and the predictions are averaged; (4) a single **withholding-trained model**, fitted on the training fold plus five copies in which every section is hidden independently with probability 0.15, 0.3, 0.5, 0.75 or 1.0, where a hidden section has its values and its flag removed and a separate indicator set, so that "not recorded" and "not available" stay distinct; and (5) a dedicated model refitted without the hidden sections, as a reference. Hiding is applied only to held-out people, after the models are fitted. The withholding-trained model's probabilities were recalibrated by temperature scaling learned on one fifth of each training fold, which never changes its answers. To choose the next question, the model ranks the sections a person is missing by the expected reduction in its uncertainty (entropy) over the three causes, averaging over plausible answers taken from training people of each cause and weighted by the current probability of that cause; neither the person's true cause nor their true answers are used. We compared this order with one fixed order for everyone and a random order, starting every held-out person from age and sex only.
 
+To see where the loss comes from, the accuracy a handling lost against the standard model on complete records was split into an information loss, the loss of the dedicated model refitted without the hidden sections, and a handling loss, the dedicated model's accuracy minus the handling's. For the naive handling the handling loss is the cost of reading an unavailable section as one the investigator left blank; we call it the misreading loss. The fitted withholding-trained and standard models were also applied to all {n_combo} combinations of available sections, and dedicated models were refitted for {n_ded - 1} incomplete combinations (the named scenarios, every combination with a single section available, and three random combinations for each number of available sections from two to six) to check the withholding-trained model against them. The value of each section is its Shapley value over the {n_combo} combinations: the gain in accuracy from adding the section, averaged over all combinations of the other sections with Shapley weights, so that the eight values add up to the gain of the complete record over age and sex. The Shapley interaction index of a pair of sections is negative when the two carry overlapping information. Shapley values were repeated with the log-loss.
+
 ## Validation and statistics
-All estimates come from stratified 5-fold cross-validation repeated 5 times (seed 42), with each person's held-out probabilities averaged over repeats. Imputation and scaling are fitted inside training folds. Models are gradient boosting (main), random forest and logistic regression with fixed settings, plus their unweighted average. We report accuracy, macro one-vs-rest AUC, balanced accuracy, macro F1 and the multi-class Brier score with 95% intervals from {config.N_BOOT} bootstrap resamples of people; comparisons use the same resamples and are paired. The accuracy ceiling adds a nested search of tree size (inner 3-fold, log-loss) inside every outer training fold. Calibration uses decile reliability curves, expected calibration error and calibration slope. Shortlists use split conformal prediction with the score 1 minus the probability of the true cause, averaged over 500 random calibration and evaluation halves, in marginal, class-conditional and missingness-conditional versions (one threshold per band of blank sections). To check that the results carry over, models were also trained on deaths up to 2014 and tested on deaths from 2015 on, and trained on four groups of counties and tested on the fifth (five groups; the largest county formed its own group). Shortlist thresholds for later years were set on 2014 deaths with a model trained on deaths up to 2013. Year and county only defined these splits and were never model inputs. Analyses used {software}.
+All estimates come from stratified 5-fold cross-validation repeated 5 times (seed 42), with each person's held-out probabilities averaged over repeats. Imputation and scaling are fitted inside training folds. Models are gradient boosting (main), random forest and logistic regression with fixed settings, plus their unweighted average. We report accuracy, macro one-vs-rest AUC, balanced accuracy, macro F1 and the multi-class Brier score with 95% intervals from {config.N_BOOT} bootstrap resamples of people; comparisons use the same resamples and are paired. The accuracy ceiling adds a nested search of tree size (inner 3-fold, log-loss) inside every outer training fold. Calibration uses decile reliability curves, expected calibration error and calibration slope. Shortlists use split conformal prediction with the score 1 minus the probability of the true cause, averaged over 500 random calibration and evaluation halves, in marginal, class-conditional and missingness-conditional versions (one threshold per band of blank sections). For every combination of available sections, the 90% threshold was set either once on complete records or on the calibration half with the same sections withheld (missing-data augmentation). To check that the results carry over, models were also trained on deaths up to 2014 and tested on deaths from 2015 on, and trained on four groups of counties and tested on the fifth (five groups; the largest county formed its own group). Shortlist thresholds for later years were set on 2014 deaths with a model trained on deaths up to 2013. Year and county only defined these splits and were never model inputs. Analyses used {software}.
 
 ## Results
 
@@ -284,7 +386,13 @@ All estimates come from stratified 5-fold cross-validation repeated 5 times (see
 
 **Same people, less information.** Hiding one section from the withholding-trained model cost at most {-100 * worst_single['accuracy_change_vs_full_record']:.1f} points ({worst_single['hidden_at_test_time']}). With every section hidden, presenting the gaps as investigator blanks gave {ci(s.loc[(every, 'not_recorded')], 'accuracy', True)}, typical values gave {ci(s.loc[(every, 'imputed')], 'accuracy', True)}, and the withholding-trained model gave {ci(s.loc[(every, 'withheld_model')], 'accuracy', True)}, a difference of {gain(s.loc[(every, 'withheld_model')], 'acc_diff_vs_standard_left_blank', 'acc_diff_vs_standard_left_blank_ci_low', 'acc_diff_vs_standard_left_blank_ci_high', True)} over the naive handling and {gain(s.loc[(every, 'withheld_model')], 'acc_diff_vs_reduced_model', 'acc_diff_vs_reduced_model_ci_low', 'acc_diff_vs_reduced_model_ci_high', True)} against a model trained on age and sex alone. Multiple imputation gave {ci(s.loc[(every, 'multiple_imputation')], 'accuracy', True)}; the withholding-trained model differed from it by {gain(s.loc[(every, 'withheld_model')], 'acc_diff_vs_multiple_imputation', 'acc_diff_vs_multiple_imputation_ci_low', 'acc_diff_vs_multiple_imputation_ci_high', True)}. With all lifestyle sections hidden, the four handlings gave {pct(s.loc[(life, 'not_recorded')]['accuracy'])} (left blank), {pct(s.loc[(life, 'imputed')]['accuracy'])} (typical values), {pct(s.loc[(life, 'multiple_imputation')]['accuracy'])} (multiple imputation) and {pct(s.loc[(life, 'withheld_model')]['accuracy'])} (withholding-trained). With four random sections hidden, accuracy was {pct(cur.loc[('not_recorded', 4), 'accuracy'])} with the naive handling, {pct(cur.loc[('multiple_imputation', 4), 'accuracy'])} with multiple imputation and {pct(cur.loc[('withheld_model', 4), 'accuracy'])} with the withholding-trained model (curve values are means over single cross-validation repeats, because the hidden sections differ between repeats; all other estimates average each person's probabilities over the five repeats). On complete records the withholding-trained model matched the standard model ({pct(w_full['accuracy'])} versus {pct(s_full['accuracy'])}; difference {gain(w_full, 'acc_diff_vs_standard_left_blank', 'acc_diff_vs_standard_left_blank_ci_low', 'acc_diff_vs_standard_left_blank_ci_high', True)}).
 
+**Where the loss comes from.** With every section hidden, the naive handling lost {ptw(d_ev, 'total_loss')} of accuracy against the complete record. The dedicated model, trained on age and sex alone, lost {ptw(d_ev, 'information_loss')}, so {ptw(d_ev, 'handling_loss')}, {share_ev}, came from reading the unavailable sections as investigator blanks rather than from the information that was missing. With all lifestyle sections hidden the split was {100 * d_life['information_loss']:.1f} points of information and {100 * d_life['handling_loss']:.1f} of misreading; with both medical sections hidden, {100 * d_med['information_loss']:.1f} and {100 * d_med['handling_loss']:.1f}. The withholding-trained model lost {ptw(w_ev, 'total_loss')} with every section hidden.
+
+**Every combination of sections.** Over the {int(l_inc['n_combinations'])} combinations with at least one section unavailable, the withholding-trained model was more accurate than the naive handling in {int(l_inc['withheld_better_n'])} ({int(l_inc['withheld_better_ci_n'])} with a 95% interval above zero; {int(l_inc['standard_better_ci_n'])} below zero). The naive handling fell below the model that knows only age and sex in {int(l_inc['standard_below_age_sex_n'])} combinations ({int(l_inc['standard_below_age_sex_ci_n'])} with an interval below zero), the withholding-trained model in {int(l_inc['withheld_below_age_sex_n'])} ({int(l_inc['withheld_below_age_sex_ci_n'])}). In the {int(l_inc['n_with_dedicated_model'])} incomplete combinations with a dedicated model, the withholding-trained model differed from it by {100 * l_inc['mean_withheld_minus_dedicated']:+.1f} points on average (range {100 * l_inc['min_withheld_minus_dedicated']:+.1f} to {100 * l_inc['max_withheld_minus_dedicated']:+.1f}; interval including zero in {int(l_inc['dedicated_inside_ci_n'])}), and the misreading loss averaged {100 * l_inc['mean_misreading_loss']:.1f} points (above zero in {int(l_inc['misreading_above_zero_ci_n'])}). By Shapley value the most valuable sections were {v8.iloc[0]['section'].lower()} ({100 * v8.iloc[0]['shapley_accuracy']:.1f} points, 95% interval {100 * v8.iloc[0]['shapley_accuracy_ci_low']:.1f} to {100 * v8.iloc[0]['shapley_accuracy_ci_high']:.1f}), {v8.iloc[1]['section'].lower()} ({100 * v8.iloc[1]['shapley_accuracy']:.1f}) and {v8.iloc[2]['section'].lower()} ({100 * v8.iloc[2]['shapley_accuracy']:.1f}); the eight values add up to {100 * v_tot['shapley_accuracy']:.1f} points, the gain of the complete record over age and sex for this model.{harm_text} {overlap_text[0].upper() + overlap_text[1:]}; {compl_text}.
+
 **Reliability.** Expected calibration error of the standard model was {cal_s['expected_calibration_error'].min():.3f} to {cal_s['expected_calibration_error'].max():.3f} across classes (calibration slope {cal_s['calibration_slope'].min():.2f} to {cal_s['calibration_slope'].max():.2f}). Answering only when the top probability was at least 0.7 gave an answer for {sel_s.loc[0.7, 'answered_pct']:.1f}% of people with accuracy {100 * sel_s.loc[0.7, 'accuracy_answered']:.1f}% ({100 * sel_s.loc[0.7, 'accuracy_ci_low']:.1f} to {100 * sel_s.loc[0.7, 'accuracy_ci_high']:.1f}). Shortlists targeting 90%, 95% and 99% contained the true cause for {conf_all.loc[90, 'coverage_pct']:.1f}%, {conf_all.loc[95, 'coverage_pct']:.1f}% and {conf_all.loc[99, 'coverage_pct']:.1f}% of people, with average lengths of {conf_all.loc[90, 'mean_shortlist_size']:.2f}, {conf_all.loc[95, 'mean_shortlist_size']:.2f} and {conf_all.loc[99, 'mean_shortlist_size']:.2f} of the three causes; {conf_all.loc[90, 'single_cause_pct']:.1f}% of the 90% shortlists named a single cause. Marginal 90% coverage by true cause ranged from {conf_cc['coverage_pct'].min():.1f}% to {conf_cc['coverage_pct'].max():.1f}%; the class-conditional version gave {conf_cls['coverage_pct'].min():.1f}% to {conf_cls['coverage_pct'].max():.1f}%. With one threshold for everyone, 90% shortlists covered {bm['coverage_pct'].min():.1f}% to {bm['coverage_pct'].max():.1f}% of people across bands of blank sections; adjusting the threshold for the number of blank sections gave {bc['coverage_pct'].min():.1f}% to {bc['coverage_pct'].max():.1f}%.
+
+**The cost in certainty.** With the threshold set once on complete records, 90% shortlists covered {u_cc['standard_left_blank']['coverage_min_pct']:.1f}% to {u_cc['standard_left_blank']['coverage_max_pct']:.1f}% of people across the incomplete combinations with the naive handling and {u_cc['withheld_model']['coverage_min_pct']:.1f}% to {u_cc['withheld_model']['coverage_max_pct']:.1f}% with the withholding-trained model. Setting the threshold with the same sections withheld kept coverage between {same_cov['min'].min():.1f}% and {same_cov['max'].max():.1f}% for every combination and model. The price was a longer shortlist: with the withholding-trained model, {u_full.loc['withheld_model', 'mean_shortlist_size']:.2f} of the three causes on average for the complete record and {u_none.loc['withheld_model', 'mean_shortlist_size']:.2f} with every section hidden (naive handling {u_none.loc['standard_left_blank', 'mean_shortlist_size']:.2f}; dedicated model {u_none.loc['dedicated', 'mean_shortlist_size']:.2f}).
 
 **Why the estimate survives missing information.** A model that saw only which lifestyle sections were filled in recovered {sh_l['auc_share_blank_pattern_pct']:.0f}% of the lifestyle AUC gain; a model that saw only the recorded content, with the blank pattern destroyed, recovered at least {sh_l['auc_share_content_pct']:.0f}% (lifestyle plus medical history: {sh_lh['auc_share_blank_pattern_pct']:.0f}% and {sh_lh['auc_share_content_pct']:.0f}%; with logistic regression {sh_lr['auc_share_blank_pattern_pct']:.0f}% and {sh_lr['auc_share_content_pct']:.0f}%). Among the {int(ccr.loc['M0_base', 'n'])} people with drinking, tobacco and diagnoses all recorded, all inputs changed AUC by {gain(ccr.loc['M2_med_history'], 'auc_gain_vs_ref', 'gain_ci_low', 'gain_ci_high')}. {int(u1['sig_fdr_05'].sum())} of {len(u1)} factors differed by broad cause after FDR correction and {int(a1['sig_fdr_05'].sum())} of {int(a1['p_raw'].notna().sum())} modelled factors after adjustment for age and sex (intent: {int(u2['sig_fdr_05'].sum())} of {len(u2)} and {int(a2['sig_fdr_05'].sum())} of {int(a2['p_raw'].notna().sum())}). The inputs with the largest held-out SHAP values were {top_shap}.
 
@@ -300,9 +408,9 @@ All estimates come from stratified 5-fold cross-validation repeated 5 times (see
 2. **Not a living-person tool.** Every person in NMDID died suddenly or violently and was investigated; predicting the eventual cause of death of living people needs a prospective cohort with follow-up.
 3. **Investigation-driven records.** Inputs and outcome come from the same investigation, and which sections are blank differs by cause; part of the accuracy reflects this recording pattern, quantified in the explanation analysis.
 4. **Cart design.** Each cart was drawn for one cause; identical duplicate records show extraction does not change records, but further selection when the carts were assembled cannot be excluded, and the within-cart check is small.
-5. **Simulated missingness.** Hidden sections are hidden completely at random; real gaps in other settings may follow other patterns.
+5. **Simulated missingness.** Hidden sections are hidden completely at random; real gaps in other settings may follow other patterns. The map of all {n_combo} combinations relies on one withholding-trained model in place of a dedicated model for every combination; it was checked against dedicated models on {n_ded - 1} incomplete combinations.
 6. **Small groups.** The negative control has {int((l3lr.loc['M0_base', 'n']))} people, intent and subgroup analyses are modest, and conformal coverage is averaged over random halves of one cohort.
 7. **No validation outside NMDID.** Later years and other New Mexico regions are still one database and one office; settings were fixed except in the ceiling analysis.
 """
     (config.PROJECT_ROOT / "results" / "methods_draft.md").write_text(md, encoding="utf-8")
-    print("Saved paper tables 1-4 (+3b) and results/methods_draft.md")
+    print("Saved paper tables 1-4 (+3b to 3e) and results/methods_draft.md")

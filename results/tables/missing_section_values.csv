@@ -1,0 +1,10 @@
+section,shapley_rank,leave_one_out_rank,shapley_accuracy,shapley_accuracy_ci_low,shapley_accuracy_ci_high,alone_accuracy,alone_accuracy_ci_low,alone_accuracy_ci_high,leave_one_out_accuracy,leave_one_out_accuracy_ci_low,leave_one_out_accuracy_ci_high,dedicated_alone_accuracy,dedicated_alone_accuracy_ci_low,dedicated_alone_accuracy_ci_high,dedicated_leave_one_out_accuracy,dedicated_leave_one_out_accuracy_ci_low,dedicated_leave_one_out_accuracy_ci_high,shapley_log_loss_reduction,shapley_log_loss_reduction_ci_low,shapley_log_loss_reduction_ci_high
+Drinking,1.0,1.0,0.0295,0.0166,0.0409,0.0029,-0.0174,0.0217,0.0341,0.0167,0.0514,0.0167,-0.0065,0.0391,0.0507,0.0304,0.071,0.0283,0.0142,0.0417
+Tobacco,4.0,4.0,0.0031,-0.0029,0.0092,0.0,-0.013,0.0138,0.0022,-0.008,0.0123,-0.0051,-0.0239,0.0138,-0.0014,-0.013,0.0101,0.0025,-0.0059,0.0104
+Drug use,3.0,3.0,0.0216,0.0107,0.0324,0.0123,-0.0043,0.0283,0.0217,0.0072,0.0362,0.0051,-0.0196,0.0268,0.021,0.0058,0.0384,0.0224,0.0075,0.0374
+Marital status,7.0,6.0,-0.0036,-0.0089,0.0019,-0.0101,-0.0217,0.0022,-0.0014,-0.0123,0.0094,-0.0043,-0.0217,0.0131,-0.0007,-0.0101,0.0094,-0.0014,-0.0057,0.0033
+Body size (BMI),8.0,8.0,-0.0153,-0.0292,-0.0005,-0.0341,-0.0587,-0.0087,-0.0116,-0.0297,0.0072,-0.0275,-0.0536,0.0022,0.0,-0.0203,0.021,-0.0302,-0.0475,-0.0129
+"Education, work, diet",6.0,7.0,-0.0034,-0.0081,0.0015,-0.0094,-0.0196,0.0014,-0.0036,-0.013,0.0058,-0.0087,-0.0254,0.0087,0.0022,-0.008,0.013,-0.004,-0.0102,0.0028
+Diagnoses,2.0,2.0,0.0248,0.0107,0.0391,0.013,-0.0094,0.037,0.0261,0.008,0.0435,-0.0007,-0.0246,0.0254,0.0217,0.0036,0.0399,0.0422,0.0231,0.0607
+Past injuries and surgery,5.0,5.0,-0.0024,-0.0069,0.0017,-0.0065,-0.0167,0.0022,-0.0007,-0.0101,0.0087,-0.0181,-0.037,0.0015,0.0036,-0.0051,0.0123,-0.0038,-0.0091,0.0017
+All eight sections (total),,,0.0543,0.0239,0.0848,,,,,,,,,,,,,0.0559,0.0224,0.0911

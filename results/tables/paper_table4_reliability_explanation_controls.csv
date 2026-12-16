@@ -12,6 +12,14 @@ Validation,"Held-out county groups: accuracy / macro AUC, all inputs",57.2% / 0.
 Validation,Later years: 90% shortlist coverage / average length,93.5% / 2.35
 Missing information,"Every section hidden: multiple imputation / withholding-trained model, accuracy",49.4% / 52.8%
 Missing information,Accuracy after 2 questions from age and sex: model-chosen / fixed order / random order,52.0% / 50.4% / 51.4%
+Missing information,"Every section hidden, read as left blank: loss / information loss / misreading loss (points)",15.7 / 7.2 / 8.4
+Missing information,"Incomplete combinations of sections (255): withholding-trained model above the naive handling, 95% interval above 0",104
+Missing information,Incomplete combinations where the naive handling falls below age and sex alone (point estimate / 95% interval below 0),102 / 35
+Missing information,"Withholding-trained minus dedicated model over 34 incomplete combinations: mean (range), points",+0.7 (-1.9 to +4.1)
+Missing information,"Largest Shapley value of a section over all combinations (accuracy points, 95% CI)",Drinking: 2.9 (1.7 to 4.1)
+Reliability,"90% shortlists over incomplete combinations, threshold set on complete records: coverage, naive / withholding-trained",67.8% to 90.2% / 89.6% to 95.4%
+Reliability,"90% shortlists over all combinations, threshold set with the same sections withheld: coverage, naive / withholding-trained",89.9% to 90.2% / 89.8% to 90.1%
+Reliability,"Average 90% shortlist length, same sections withheld: complete record / every section hidden (withholding-trained model)",1.99 / 2.20
 Explanation,Share of the lifestyle AUC gain from the blank pattern alone (gradient boosting),61%
 Explanation,"Share of the lifestyle AUC gain from the content alone, lower bound (gradient boosting)",35%
 Explanation,Complete cases (n = 243): AUC gain of all inputs over age + sex,+0.010 (-0.039 to +0.062)

@@ -1,0 +1,51 @@
+model,calibration,sections_available,n_combinations,coverage_min_pct,coverage_median_pct,coverage_max_pct,below_target_by_more_than_1_point_n,mean_shortlist_size_min,mean_shortlist_size_mean,mean_shortlist_size_max,extra_length_vs_complete_record_mean,single_cause_mean_pct
+standard_left_blank,complete records,0,1,68.8,68.8,68.8,1,1.77,1.77,1.77,-0.22,31.1
+standard_left_blank,complete records,1,8,68.0,72.6,85.6,8,1.75,1.84,2.1,-0.15,28.0
+standard_left_blank,complete records,2,28,67.8,78.8,88.2,28,1.74,1.89,2.13,-0.1,25.6
+standard_left_blank,complete records,3,56,67.9,81.4,89.1,55,1.75,1.93,2.14,-0.06,23.9
+standard_left_blank,complete records,4,70,71.0,84.6,89.3,65,1.77,1.95,2.13,-0.04,22.7
+standard_left_blank,complete records,5,56,74.2,87.3,89.7,50,1.77,1.97,2.12,-0.02,21.8
+standard_left_blank,complete records,6,28,80.3,88.7,89.8,18,1.83,1.98,2.08,-0.01,21.2
+standard_left_blank,complete records,7,8,84.9,89.2,90.2,2,1.88,1.99,2.03,-0.0,20.8
+standard_left_blank,complete records,8,1,90.0,90.0,90.0,0,1.99,1.99,1.99,0.0,20.4
+standard_left_blank,complete records,0 to 7 (any section unavailable),255,67.8,84.9,90.2,227,1.74,1.95,2.14,-0.04,23.1
+standard_left_blank,same sections withheld,0,1,90.2,90.2,90.2,0,2.37,2.37,2.37,0.38,16.8
+standard_left_blank,same sections withheld,1,8,90.0,90.1,90.2,0,2.25,2.35,2.39,0.36,15.1
+standard_left_blank,same sections withheld,2,28,90.0,90.1,90.2,0,2.16,2.3,2.39,0.31,14.3
+standard_left_blank,same sections withheld,3,56,89.9,90.0,90.2,0,2.08,2.26,2.39,0.27,14.2
+standard_left_blank,same sections withheld,4,70,89.9,90.0,90.2,0,2.02,2.21,2.37,0.22,14.6
+standard_left_blank,same sections withheld,5,56,89.9,90.0,90.1,0,2.01,2.16,2.33,0.17,15.4
+standard_left_blank,same sections withheld,6,28,89.9,90.0,90.1,0,2.0,2.11,2.27,0.12,16.7
+standard_left_blank,same sections withheld,7,8,89.9,90.0,90.0,0,2.0,2.06,2.2,0.07,18.4
+standard_left_blank,same sections withheld,8,1,90.0,90.0,90.0,0,1.99,1.99,1.99,0.0,20.4
+standard_left_blank,same sections withheld,0 to 7 (any section unavailable),255,89.9,90.0,90.2,0,2.0,2.21,2.39,0.22,15.0
+withheld_model,complete records,0,1,95.4,95.4,95.4,0,2.44,2.44,2.44,0.45,2.1
+withheld_model,complete records,1,8,91.7,94.5,95.4,0,2.27,2.37,2.44,0.38,4.8
+withheld_model,complete records,2,28,90.8,93.7,95.0,0,2.17,2.29,2.41,0.3,7.3
+withheld_model,complete records,3,56,90.2,92.8,94.3,0,2.09,2.23,2.39,0.24,9.7
+withheld_model,complete records,4,70,89.9,91.9,94.0,0,2.03,2.18,2.35,0.19,11.9
+withheld_model,complete records,5,56,89.8,90.8,93.6,0,2.01,2.13,2.27,0.14,14.0
+withheld_model,complete records,6,28,89.7,90.5,92.7,0,2.0,2.08,2.21,0.09,16.2
+withheld_model,complete records,7,8,89.6,90.2,91.9,0,1.99,2.03,2.09,0.04,18.4
+withheld_model,complete records,8,1,90.0,90.0,90.0,0,1.99,1.99,1.99,0.0,20.8
+withheld_model,complete records,0 to 7 (any section unavailable),255,89.6,91.9,95.4,0,1.99,2.18,2.44,0.19,11.8
+withheld_model,same sections withheld,0,1,90.0,90.0,90.0,0,2.2,2.2,2.2,0.21,11.7
+withheld_model,same sections withheld,1,8,89.9,90.0,90.0,0,2.04,2.17,2.22,0.18,12.0
+withheld_model,same sections withheld,2,28,89.9,90.0,90.1,0,2.0,2.14,2.23,0.15,12.8
+withheld_model,same sections withheld,3,56,89.9,90.0,90.1,0,1.98,2.11,2.23,0.12,14.1
+withheld_model,same sections withheld,4,70,89.8,90.0,90.1,0,1.98,2.09,2.22,0.1,15.4
+withheld_model,same sections withheld,5,56,89.9,90.0,90.1,0,1.97,2.06,2.2,0.07,16.8
+withheld_model,same sections withheld,6,28,89.9,90.0,90.0,0,1.96,2.03,2.15,0.04,18.2
+withheld_model,same sections withheld,7,8,89.9,90.0,90.0,0,1.97,2.01,2.08,0.02,19.6
+withheld_model,same sections withheld,8,1,90.0,90.0,90.0,0,1.99,1.99,1.99,0.0,20.8
+withheld_model,same sections withheld,0 to 7 (any section unavailable),255,89.8,90.0,90.1,0,1.96,2.09,2.23,0.1,15.4
+dedicated,same sections withheld,0,1,90.0,90.0,90.0,0,2.24,2.24,2.24,0.25,8.2
+dedicated,same sections withheld,1,8,89.9,89.9,90.0,0,2.09,2.17,2.22,0.18,10.3
+dedicated,same sections withheld,2,4,89.9,89.9,90.0,0,2.08,2.15,2.22,0.16,11.9
+dedicated,same sections withheld,3,3,89.9,89.9,90.0,0,2.01,2.06,2.1,0.07,16.3
+dedicated,same sections withheld,4,3,89.9,90.0,90.0,0,2.07,2.11,2.13,0.12,15.9
+dedicated,same sections withheld,5,3,90.0,90.0,90.0,0,2.08,2.09,2.11,0.1,15.5
+dedicated,same sections withheld,6,4,89.9,90.0,90.0,0,2.01,2.05,2.09,0.06,18.0
+dedicated,same sections withheld,7,8,89.9,90.0,90.0,0,1.98,2.02,2.08,0.03,19.0
+dedicated,same sections withheld,8,1,90.0,90.0,90.0,0,1.99,1.99,1.99,0.0,20.4
+dedicated,same sections withheld,0 to 7 (any section unavailable),34,89.9,90.0,90.0,0,1.98,2.1,2.24,0.11,14.8

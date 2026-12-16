@@ -13,10 +13,18 @@ Uses the held-out probabilities cached by 04_missing_information.py
      record is blank. Three versions: marginal (one threshold), class-conditional
      (one per true cause) and missingness-conditional (one per band of blank
      sections, so the coverage target holds however incomplete the record is).
+  D. Shortlists when sections are unavailable at prediction time, for all 256
+     combinations of available sections (held-out probabilities cached by 04).
+     Two ways of setting the 90% threshold: once on complete records, or on the
+     calibration people with the same sections withheld (missing-data
+     augmentation). The second keeps the coverage target; the growth of the
+     shortlist is the cost in certainty of the missing information.
 
 Outputs: tables/reliability_calibration.csv, reliability_calibration_bins.csv,
          reliability_selective.csv, reliability_conformal.csv,
-         figures/reliability_calibration.png, figures/reliability_shortlists.png
+         reliability_unavailable_sections.csv, reliability_unavailable_summary.csv,
+         figures/reliability_calibration.png, figures/reliability_shortlists.png,
+         figures/reliability_unavailable_sections.png
 """
 import time
 import warnings
@@ -38,6 +46,9 @@ THRESHOLDS = [0.0, 0.4, 0.5, 0.6, 0.7, 0.8, 0.9]
 ALPHAS = [0.10, 0.05, 0.01]
 N_SPLITS = 500
 N_BINS = 10
+UNAVAILABLE_ALPHA = 0.10
+UNAVAILABLE_MODELS = {"standard_left_blank": "Standard model, unavailable read as left blank",
+                      "withheld_model": "Withholding-trained model", "dedicated": "Dedicated model (reference)"}
 
 
 def calibration(y, p, model):
@@ -118,6 +129,29 @@ def threshold_all(p, y, alpha):
     return quantile_threshold(1 - p[np.arange(len(y)), y], alpha)
 
 
+def split_halves(n):
+    """The calibration and evaluation halves used by conformal() (same generator
+    and seed, so the same 500 random splits)."""
+    rng = np.random.default_rng(config.SEED)
+    perm = np.array([rng.permutation(n) for _ in range(N_SPLITS)])
+    return perm[:, : n // 2], perm[:, n // 2:]
+
+
+def split_thresholds(p, y, cal, alpha):
+    """Conformal threshold of every split (vectorised quantile_threshold)."""
+    sc = np.sort((1 - p[np.arange(len(y)), y])[cal], axis=1)
+    k = int(np.ceil((sc.shape[1] + 1) * (1 - alpha)))
+    return sc[:, k - 1] if k <= sc.shape[1] else np.ones(len(sc))
+
+
+def split_evaluate(p, y, ev, q):
+    """Coverage, average length and share of one-cause / all-cause / empty shortlists per split."""
+    sets = p[ev] >= (1 - q)[:, None, None]
+    hit = np.take_along_axis(sets, y[ev][..., None], axis=2)[..., 0]
+    size = sets.sum(axis=2)
+    return hit.mean(axis=1), size.mean(axis=1), (size == 1).mean(axis=1), (size == p.shape[1]).mean(axis=1), (size == 0).mean(axis=1)
+
+
 if __name__ == "__main__":
     t0 = time.time()
     cache = pd.read_csv(config.PROCESSED_DIR / "oof_level1.csv")
@@ -194,6 +228,69 @@ if __name__ == "__main__":
     print(conf_df[(conf_df["model"] == "standard") & (conf_df["target_coverage_pct"] == 90) &
                   (conf_df["group_type"] == "sections not recorded")].to_string(index=False))
 
+    # ---------- D. Shortlists when sections are unavailable ----------
+    lat = np.load(config.PROCESSED_DIR / "oof_level1_lattice.npz")
+    assert (lat["y"] == y).all(), "cached combinations belong to other people"
+    combos = pd.read_csv(config.TABLES_DIR / "missing_lattice.csv").set_index("combination_id")
+    full_id = len(lat["available"]) - 1
+    cal_i, ev_i = split_halves(len(y))
+    sources = {"standard_left_blank": lat["standard_left_blank"], "withheld_model": lat["withheld_model"]}
+    dedicated = dict(zip(lat["dedicated_ids"].tolist(), lat["dedicated"]))
+    rows = []
+
+    def add_row(model, calibration, cid, result):
+        cov, size, single, full3, empty = result
+        rows.append({"model": model, "calibration": calibration, "combination_id": cid,
+                     "n_sections_available": int(combos.loc[cid, "n_sections_available"]),
+                     "sections_hidden": combos.loc[cid, "sections_hidden"],
+                     "named_scenario": "" if pd.isna(combos.loc[cid, "named_scenario"]) else combos.loc[cid, "named_scenario"],
+                     "target_coverage_pct": round(100 * (1 - UNAVAILABLE_ALPHA)),
+                     "coverage_pct": round(100 * float(cov.mean()), 1), "coverage_sd_pct": round(100 * float(cov.std(ddof=1)), 1),
+                     "mean_shortlist_size": round(float(size.mean()), 2), "single_cause_pct": round(100 * float(single.mean()), 1),
+                     "all_three_pct": round(100 * float(full3.mean()), 1), "empty_pct": round(100 * float(empty.mean()), 1)})
+
+    for m, L in sources.items():
+        q_complete = split_thresholds(L[full_id], y, cal_i, UNAVAILABLE_ALPHA)
+        for cid in range(len(L)):
+            add_row(m, "complete records", cid, split_evaluate(L[cid], y, ev_i, q_complete))
+            add_row(m, "same sections withheld", cid,
+                    split_evaluate(L[cid], y, ev_i, split_thresholds(L[cid], y, cal_i, UNAVAILABLE_ALPHA)))
+    for cid, Lc in dedicated.items():
+        add_row("dedicated", "same sections withheld", cid,
+                split_evaluate(Lc, y, ev_i, split_thresholds(Lc, y, cal_i, UNAVAILABLE_ALPHA)))
+    unav = pd.DataFrame(rows)
+    # The complete-record rows must reproduce the marginal 90% shortlists of part C.
+    for m, tag in [("standard_left_blank", "standard"), ("withheld_model", "withheld")]:
+        ref = conf_df[(conf_df["model"] == tag) & (conf_df["method"] == "marginal") & (conf_df["target_coverage_pct"] == 90) &
+                      (conf_df["group_type"] == "all people")].iloc[0]
+        got = unav[(unav["model"] == m) & (unav["calibration"] == "complete records") & (unav["combination_id"] == full_id)].iloc[0]
+        assert (got["coverage_pct"], got["mean_shortlist_size"]) == (ref["coverage_pct"], ref["mean_shortlist_size"]), (m, got, ref)
+    unav.to_csv(config.TABLES_DIR / "reliability_unavailable_sections.csv", index=False)
+
+    rows = []
+    n_sec = int(unav["n_sections_available"].max())
+    for (m, calib), d in unav.groupby(["model", "calibration"], sort=False):
+        full_size = float(d.loc[d["combination_id"] == full_id, "mean_shortlist_size"].iloc[0]) if (d["combination_id"] == full_id).any() else np.nan
+        for label, mask in [(str(k), d["n_sections_available"] == k) for k in range(n_sec + 1)] + \
+                           [("0 to 7 (any section unavailable)", d["n_sections_available"] < n_sec)]:
+            e = d[mask]
+            if e.empty:
+                continue
+            rows.append({"model": m, "calibration": calib, "sections_available": label, "n_combinations": len(e),
+                         "coverage_min_pct": e["coverage_pct"].min(), "coverage_median_pct": round(float(e["coverage_pct"].median()), 1),
+                         "coverage_max_pct": e["coverage_pct"].max(),
+                         "below_target_by_more_than_1_point_n": int((e["coverage_pct"] < 100 * (1 - UNAVAILABLE_ALPHA) - 1).sum()),
+                         "mean_shortlist_size_min": e["mean_shortlist_size"].min(),
+                         "mean_shortlist_size_mean": round(float(e["mean_shortlist_size"].mean()), 2),
+                         "mean_shortlist_size_max": e["mean_shortlist_size"].max(),
+                         "extra_length_vs_complete_record_mean": round(float(e["mean_shortlist_size"].mean()) - full_size, 2),
+                         "single_cause_mean_pct": round(float(e["single_cause_pct"].mean()), 1)})
+    unav_sum = pd.DataFrame(rows)
+    unav_sum.to_csv(config.TABLES_DIR / "reliability_unavailable_summary.csv", index=False)
+    print("\n--- D. 90% shortlists when sections are unavailable (all 256 combinations) ---")
+    print(unav_sum[unav_sum["sections_available"].isin(["0", "0 to 7 (any section unavailable)", "8"])].to_string(index=False))
+    mu.log("shortlists with unavailable sections done", t0)
+
     # ---------- Figures ----------
     bins = pd.DataFrame(bin_rows)
     fig, axes = plt.subplots(1, 3, figsize=(13, 4.2), sharey=True)
@@ -237,5 +334,40 @@ if __name__ == "__main__":
     axes[1].set_title("90% shortlists, standard model (labels: average length)", fontsize=10)
     plt.tight_layout()
     plt.savefig(config.FIGURES_DIR / "reliability_shortlists.png", dpi=150)
+    plt.close(fig)
+
+    # Shortlists when sections are unavailable: coverage (left) and length (right).
+    colors_u = {"standard_left_blank": "#c0392b", "withheld_model": "#1f77b4"}
+    jit = np.random.default_rng(config.SEED).uniform(-0.08, 0.08, full_id + 1)
+    fig, axes = plt.subplots(1, 2, figsize=(13, 4.8))
+    for m, calib, marker, face, off, lab in [
+            ("standard_left_blank", "complete records", "o", True, -0.2, "Standard model, threshold set on complete records"),
+            ("withheld_model", "complete records", "s", True, 0.0, "Withholding-trained model, threshold set on complete records"),
+            ("withheld_model", "same sections withheld", "s", False, 0.2, "Withholding-trained model, threshold set with the same sections withheld")]:
+        d = unav[(unav["model"] == m) & (unav["calibration"] == calib)].sort_values("combination_id")
+        axes[0].scatter(d["n_sections_available"] + off + jit, d["coverage_pct"], s=14, marker=marker, alpha=0.75,
+                        facecolors=colors_u[m] if face else "none", edgecolors=colors_u[m] if not face else "white",
+                        linewidths=0.8 if not face else 0.4, label=lab)
+    axes[0].axhline(90, color="grey", linestyle="--", linewidth=1, label="Target: 90%")
+    axes[0].set_ylim(float(unav["coverage_pct"].min()) - 9, 100)      # room for the legend below the lowest point
+    axes[0].set_xticks(range(n_sec + 1)); axes[0].set_xlabel("Sections available (of 8); each point is one combination")
+    axes[0].set_ylabel("True cause inside the shortlist (%)"); axes[0].grid(linestyle="--", alpha=0.5)
+    axes[0].set_title("Does the 90% promise hold when sections are unavailable?", fontsize=10); axes[0].legend(fontsize=7, loc="lower right")
+    for m, marker, off in [("standard_left_blank", "o", -0.12), ("withheld_model", "s", 0.12)]:
+        d = unav[(unav["model"] == m) & (unav["calibration"] == "same sections withheld")].sort_values("combination_id")
+        axes[1].scatter(d["n_sections_available"] + off + jit, d["mean_shortlist_size"], s=14, marker=marker, alpha=0.6,
+                        color=colors_u[m], edgecolors="white", linewidths=0.4, label=UNAVAILABLE_MODELS[m])
+        means = d.groupby("n_sections_available")["mean_shortlist_size"].mean()
+        axes[1].plot(means.index + off, means.values, color=colors_u[m], linewidth=2)
+    d = unav[unav["model"] == "dedicated"]
+    axes[1].scatter(d["n_sections_available"], d["mean_shortlist_size"], s=34, marker="D", facecolors="none", edgecolors="#333333",
+                    linewidths=1.0, label=f"{UNAVAILABLE_MODELS['dedicated']}, {len(d)} combinations")
+    axes[1].set_xticks(range(n_sec + 1)); axes[1].set_xlabel("Sections available (of 8); lines: average over combinations")
+    axes[1].set_ylabel("Average shortlist length (of 3 causes)"); axes[1].grid(linestyle="--", alpha=0.5)
+    axes[1].set_ylim(top=float(unav.loc[unav["calibration"] == "same sections withheld", "mean_shortlist_size"].max()) + 0.12)
+    axes[1].set_title("The cost in certainty: 90% shortlists with the same sections withheld", fontsize=10)
+    axes[1].legend(fontsize=7, loc="upper right")
+    plt.tight_layout()
+    plt.savefig(config.FIGURES_DIR / "reliability_unavailable_sections.png", dpi=150)
     plt.close(fig)
     mu.log("06_reliability finished", t0)
