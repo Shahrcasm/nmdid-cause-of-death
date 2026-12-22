@@ -84,7 +84,7 @@ Full numbers and interpretation: [`results/methods_draft.md`](results/methods_dr
 
 Two tools build on this: **shortlists adjusted for missingness** (split conformal prediction with one threshold per level of blank sections, and, for sections unavailable at prediction time, a threshold set on calibration people with the same sections withheld) and a **"which question to ask next"** ranking by expected reduction in uncertainty.
 
-**Models and validation.** Gradient boosting (main model), random forest, logistic regression and their average, with fixed settings. Every estimate comes from people a model never saw (stratified 5-fold cross-validation repeated 5 times, seed 42), with 95% intervals from 1,000 paired bootstrap resamples. Further checks: training up to 2014 and testing on 2015 onwards, and holding out groups of counties.
+**Models and validation.** Gradient boosting (main model), random forest, logistic regression and their average, with fixed settings. Every estimate comes from people a model never saw (stratified 5-fold cross-validation repeated 5 times, seed 42), with 95% intervals from 1,000 paired bootstrap resamples. The whole accuracy protocol is also rerun with ten seeds (mean and standard deviation per model and input set). Further checks: training up to 2014 and testing on 2015 onwards, and holding out groups of counties.
 
 **Safeguards.**
 - **Leakage control.** Seventeen administrative and post-mortem columns (`FORBIDDEN_INPUTS` in `src/config.py`) are blocked from every model and checked at build time. The source cart alone would score 98.2% accuracy (`controls_leakage_demo.csv`), which is why it is blocked.
@@ -112,6 +112,7 @@ nmdid-cause-of-death/
 │   ├── 01_build_dataset.py          # De-duplication, cohort, 87 model inputs + extra columns
 │   ├── 02_data_audit.py             # Cohort flow, Table 1, coverage, leakage, BMI and cart audits
 │   ├── 03_accuracy.py               # Accuracy by inputs and model, accuracy ceiling, subgroups
+│   ├── 03b_seed_variation.py        # Accuracy protocol rerun with ten seeds (mean and SD)
 │   ├── 04_missing_information.py    # Records as they are; sections hidden; five handlings; information vs misreading loss; all 256 combinations
 │   ├── 04b_next_question.py         # Which question to ask next
 │   ├── 05_explanation.py            # Content versus blank pattern, complete cases, factor tests, SHAP
@@ -143,6 +144,7 @@ $env:OMP_NUM_THREADS = "1"      # one thread per process; avoids slowdowns when 
 python -W ignore -u src/01_build_dataset.py
 python -W ignore -u src/02_data_audit.py
 python -W ignore -u src/03_accuracy.py
+python -W ignore -u src/03b_seed_variation.py # needs 03; about 50 minutes
 python -W ignore -u src/04_missing_information.py
 python -W ignore -u src/04b_next_question.py
 python -W ignore -u src/05_explanation.py
@@ -178,6 +180,7 @@ All tables are in `results/tables/`.
 | `leakage_check.csv`, `bmi_flag_audit.csv`, `cart_invariance_check.csv`, `intent_parsing_audit.csv` | Data audits |
 | `accuracy_metrics.csv`, `accuracy_gains.csv`, `accuracy_per_class.csv`, `accuracy_pairwise.csv`, `confusion_matrix.csv` | Accuracy |
 | `accuracy_ceiling.csv`, `accuracy_subgroups.csv` | Accuracy ceiling and subgroups |
+| `accuracy_seeds.csv`, `accuracy_seeds_summary.csv` | Accuracy and macro AUC for ten seeds, and their mean and standard deviation |
 | `paper_table3_missing_information.csv` | Accuracy by named missing fields and true cause |
 | `missing_natural.csv`, `missing_natural_patterns.csv`, `paper_table3c_records_as_they_are.csv` | Records as they are, by sections the investigator left blank |
 | `missing_withheld_scenarios.csv`, `missing_withheld_curve.csv`, `missing_recalibration.csv` | Sections hidden at test time; recalibration |
