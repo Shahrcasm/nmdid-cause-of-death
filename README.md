@@ -99,7 +99,7 @@ Two tools build on this: **shortlists adjusted for missingness** (split conforma
 - One database and one medical investigator office; no data from other offices yet.
 - Each data cart was drawn for one cause of death; identical duplicate records show that extraction does not alter records, but further selection when the carts were assembled cannot be excluded.
 - Three broad causes only; intent within injury deaths remains hard to estimate.
-- Missingness in the experiments is simulated at random; real gaps elsewhere may follow other patterns. The map of all 256 combinations relies on one withholding-trained model, checked against dedicated models on 34 combinations.
+- Missingness in the main experiments is simulated at random; a sensitivity analysis ties unavailability to the cause of death (risk ratio 3), but real gaps elsewhere may follow other patterns. The map of all 256 combinations relies on one withholding-trained model, checked against dedicated models on 34 combinations.
 - The negative control is small (30 gunshot deaths).
 - Everyone in NMDID died suddenly or violently and was investigated, so the models do not apply to living people.
 
@@ -115,6 +115,7 @@ nmdid-cause-of-death/
 │   ├── 03b_seed_variation.py        # Accuracy protocol rerun with ten seeds (mean and SD)
 │   ├── 04_missing_information.py    # Records as they are; sections hidden; five handlings; information vs misreading loss; all 256 combinations
 │   ├── 04b_next_question.py         # Which question to ask next
+│   ├── 04c_cause_dependent_withholding.py  # Sensitivity analysis: sections unavailable more often in one cause
 │   ├── 05_explanation.py            # Content versus blank pattern, complete cases, factor tests, SHAP
 │   ├── 06_reliability.py            # Calibration, confident answers, conformal shortlists, shortlists with unavailable sections
 │   ├── 07_controls.py               # Negative control, permutation test, robustness, leakage demonstration
@@ -147,6 +148,7 @@ python -W ignore -u src/03_accuracy.py
 python -W ignore -u src/03b_seed_variation.py # needs 03; about 50 minutes
 python -W ignore -u src/04_missing_information.py
 python -W ignore -u src/04b_next_question.py
+python -W ignore -u src/04c_cause_dependent_withholding.py # needs 04; about 20 minutes
 python -W ignore -u src/05_explanation.py
 python -W ignore -u src/06_reliability.py      # needs 04
 python -W ignore -u src/07_controls.py
@@ -185,6 +187,7 @@ All tables are in `results/tables/`.
 | `missing_natural.csv`, `missing_natural_patterns.csv`, `paper_table3c_records_as_they_are.csv` | Records as they are, by sections the investigator left blank |
 | `missing_withheld_scenarios.csv`, `missing_withheld_curve.csv`, `missing_recalibration.csv` | Sections hidden at test time; recalibration |
 | `missing_loss_decomposition.csv`, `paper_table3d_loss_decomposition.csv` | Information loss versus misreading loss |
+| `missing_cause_dependent.csv` | Sensitivity analysis: unavailability tied to the cause of death (risk ratio 3), by handling |
 | `missing_lattice.csv`, `missing_lattice_summary.csv` | All 256 combinations of available sections, with dedicated-model checks |
 | `missing_section_values.csv`, `missing_section_interactions.csv`, `paper_table3e_section_values.csv` | Shapley value of each section and pairwise interactions |
 | `reliability_unavailable_sections.csv`, `reliability_unavailable_summary.csv` | Shortlists when sections are unavailable |
