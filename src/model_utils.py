@@ -16,7 +16,7 @@ warnings.filterwarnings("ignore")
 import numpy as np
 import pandas as pd
 from scipy.stats import rankdata
-from sklearn.model_selection import RepeatedStratifiedKFold, StratifiedKFold
+from sklearn.model_selection import RepeatedStratifiedKFold, StratifiedKFold, train_test_split
 from sklearn.preprocessing import StandardScaler
 from sklearn.impute import SimpleImputer
 from scipy.optimize import minimize_scalar
@@ -63,6 +63,9 @@ MEDICAL_SECTIONS = ["diagnoses", "injury_surgery_history"]
 # Withholding-trained model: besides the records as they are, the training fold
 # contains one copy per rate in which every section is hidden with that probability.
 WITHHOLD_RATES = (0.15, 0.3, 0.5, 0.75, 1.0)
+# Share of the training people whose copies only decide when boosting stops (the
+# share scikit-learn sets aside for the standard model).
+STOPPING_SHARE = 0.1
 
 # Multiple hot-deck imputation (comparison handling for hidden sections): each
 # person receives the hidden sections of donors drawn from the most similar
@@ -301,9 +304,8 @@ class Sections:
             parts.append(self.as_withheld(X, rng.random((n, k)) < r))
         return pd.concat(parts, ignore_index=True), np.tile(y, len(rates) + 1)
 
-    def fit_withholding_model(self, X_train, y_train, seed, model_name="HistGB"):
-        Xa, ya = self.augment(X_train, y_train, seed)
-        return make_model(model_name, n_train=len(Xa)).fit(Xa, ya)
+    def fit_withholding_model(self, X_train, y_train, seed, model_name="HistGB", rates=WITHHOLD_RATES):
+        return fit_on_copies(X_train, y_train, lambda X, y, s: self.augment(X, y, s, rates), seed, model_name)
 
     def fit_imputers(self, X_train, seed, m=N_IMPUTATIONS):
         """Donor pool for multiple hot-deck imputation: the training fold's records
@@ -399,6 +401,25 @@ def make_model(model_name, balanced=False, n_train=None, params=None):
         ("clf", LogisticRegression(class_weight="balanced", max_iter=1000,
                                    random_state=config.SEED)),
     ])
+
+
+def fit_on_copies(X_train, y_train, make_copies, seed, model_name="HistGB"):
+    """Fit one model on training records plus copies of them with hidden sections.
+    `make_copies(X, y, seed)` returns the stacked copies and their causes.
+
+    Gradient boosting stops adding trees when the loss on set-aside data no longer
+    improves. A random split of the stacked rows would put copies of one person on
+    both sides, so the loss would keep falling and training would never stop early.
+    Therefore the people are divided first (10%, stratified by cause) and copied
+    afterwards. Models without early stopping are trained on everyone."""
+    n = len(y_train)
+    if model_name != "HistGB" or n < SMALL_N_NO_EARLY_STOP:
+        Xa, ya = make_copies(X_train, y_train, seed)
+        return make_model(model_name, n_train=n).fit(Xa, ya)
+    fit_i, stop_i = train_test_split(np.arange(n), test_size=STOPPING_SHARE, stratify=y_train, random_state=seed)
+    Xa, ya = make_copies(X_train.iloc[fit_i], y_train[fit_i], seed)
+    Xs, ys = make_copies(X_train.iloc[stop_i], y_train[stop_i], seed + 900)
+    return make_model(model_name, n_train=n).fit(Xa, ya, X_val=Xs, y_val=ys)
 
 
 def cv_splits(X, y, n_repeats=None):

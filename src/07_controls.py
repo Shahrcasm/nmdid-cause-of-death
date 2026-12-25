@@ -4,9 +4,11 @@
      records should say little about the weapon an attacker used, so adding
      them should not help. Logistic regression is primary at this sample size.
   2. Label-permutation test: shuffle the true causes, refit, and check that the
-     score falls to guessing level (Level 1: 20 shuffles; Level 3: 200).
+     score falls to guessing level (200 shuffles for each outcome).
   3. Robustness of the main estimate (Level 1, gradient boosting).
-  4. Design of the withholding-trained model: alternative withholding rates.
+  4. Design of the withholding-trained model: alternative withholding rates, and
+     early stopping judged on random rows of the stacked copies (the library
+     default) instead of on people set aside before copying.
   5. Leakage demonstration: what a model given the blocked cart variable
      would score. This shows why that variable is blocked; it is not a result.
 
@@ -20,17 +22,62 @@ import warnings
 warnings.filterwarnings("ignore")
 import numpy as np
 import pandas as pd
+import statsmodels.api as sm
 import matplotlib
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 import config
 import model_utils as mu
 
+RANDOM_ROWS = "default rates, early stopping judged on random rows"
 DESIGNS = {"default: rates 0.15, 0.3, 0.5, 0.75, 1.0": mu.WITHHOLD_RATES,
            "single rate 0.5": (0.5,),
-           "no fully hidden copy: rates 0.15 to 0.75": (0.15, 0.3, 0.5, 0.75)}
+           "no fully hidden copy: rates 0.15 to 0.75": (0.15, 0.3, 0.5, 0.75),
+           RANDOM_ROWS: mu.WITHHOLD_RATES}
 DESIGN_SCENARIOS = {"nothing hidden": [], "all lifestyle sections hidden": mu.LIFESTYLE_SECTIONS,
                     "all medical sections hidden": mu.MEDICAL_SECTIONS, "everything hidden except age and sex": list(mu.SECTIONS)}
+
+
+def calibration_slopes(y, p):
+    """Slope of a logistic regression of each cause on the logit of its probability (1 = well calibrated)."""
+    out = []
+    for i in range(p.shape[1]):
+        z = np.log(np.clip(p[:, i], 1e-6, 1 - 1e-6) / np.clip(1 - p[:, i], 1e-6, 1))
+        out.append(float(sm.Logit((y == i).astype(float), sm.add_constant(z)).fit(disp=0).params[1]))
+    return out
+
+
+def withholding_designs(X, y, sec):
+    """Accuracy, log-loss and calibration of the alternative training designs (folds and seeds of step 4)."""
+    splits, R = mu.cv_splits(X, y)
+    P = {(d, s): np.zeros((R, len(y), 3)) for d in DESIGNS for s in DESIGN_SCENARIOS}
+    iterations = {d: [] for d in DESIGNS}
+    for f, (rep, tr, te) in enumerate(splits):
+        for d, rates in DESIGNS.items():
+            if d == RANDOM_ROWS:         # copies of one person can be on both sides of the internal split
+                Xa, ya = sec.augment(X.iloc[tr], y[tr], seed=config.SEED + f, rates=rates)
+                model = mu.make_model("HistGB", n_train=len(tr)).fit(Xa, ya)
+            else:
+                model = sec.fit_withholding_model(X.iloc[tr], y[tr], seed=config.SEED + f, rates=rates)
+            iterations[d].append(model.n_iter_)
+            for s, hidden in DESIGN_SCENARIOS.items():
+                P[(d, s)][rep, te] = model.predict_proba(sec.as_withheld(X.iloc[te], sec.mask(len(te), hidden)))
+    sets = {f"{d} | {s}": v.mean(axis=0) for (d, s), v in P.items()}
+    rows, _ = mu.bootstrap_compare(y, sets)
+    for r in rows:
+        p, d = sets[r["feature_set"]], r["feature_set"].split(" | ")[0]
+        slopes = calibration_slopes(y, p)
+        r["log_loss"] = round(float(-np.log(np.clip(p[np.arange(len(y)), y], 1e-12, 1.0)).mean()), 3)
+        r["calibration_slope_min"], r["calibration_slope_max"] = round(min(slopes), 2), round(max(slopes), 2)
+        r["boosting_iterations_median"] = int(np.median(iterations[d]))
+        r["boosting_iterations_min"], r["boosting_iterations_max"] = int(min(iterations[d])), int(max(iterations[d]))
+        r["design"], r["hidden_at_test_time"] = r.pop("feature_set").split(" | ")
+    design = pd.DataFrame(rows)
+    front = ["design", "hidden_at_test_time", "n"]
+    design = design[front + [c for c in design.columns if c not in front]]
+    design.to_csv(config.TABLES_DIR / "controls_withholding_design.csv", index=False)
+    print(design[front + ["accuracy", "accuracy_ci_low", "accuracy_ci_high", "macro_auc", "log_loss", "calibration_slope_min",
+                          "calibration_slope_max", "boosting_iterations_median"]].to_string(index=False))
 
 
 if __name__ == "__main__":
@@ -57,8 +104,8 @@ if __name__ == "__main__":
     mu.log("1 negative control done", t0)
 
     # ---------- 2. Permutation test ----------
-    l1, y1 = mu.level1_frame(cohort, features, extra=["zip_code", "death_year", "source_cart"])
-    n_perm = {"Level1": 5 if config.FAST else 20, "Level3": 20 if config.FAST else 200}
+    l1, y1 = mu.level1_frame(cohort, features, extra=["zip_code", "source_cart"])
+    n_perm = {"Level1": 5 if config.FAST else 200, "Level3": 20 if config.FAST else 200}
     draws, summary = [], []
     for level, df, y in [("Level1", l1, y1), ("Level3", l3, y3)]:
         X = df[m2]
@@ -97,10 +144,6 @@ if __name__ == "__main__":
                                                                "M2_med_history": [c for c in m2 if c not in drop]})["metrics"],
                   check="living BMI only")
     rob += mu.tag(mu.run_sets(l1, "level1", mu.LEVEL1_CLASSES, nested, balanced=True)["metrics"], check="class weights")
-    year = pd.to_numeric(l1["death_year"], errors="coerce")
-    print("Level-1 deaths after 2017:", int((year > 2017).sum()))
-    rob += mu.tag(mu.run_sets(l1[~(year > 2017)].reset_index(drop=True), "level1", mu.LEVEL1_CLASSES, nested)["metrics"],
-                  check="deaths after 2017 excluded")
     sens = cohort.copy()
     ingest = (sens["level1"] == "cardiac_conflict") & sens["manner_of_death"].str.contains("Ingested", na=False)
     print("Cardiac-conflict ingestion deaths relabelled as drug/alcohol:", int(ingest.sum()))
@@ -126,25 +169,7 @@ if __name__ == "__main__":
     mu.log("3 robustness done", t0)
 
     # ---------- 4. Design of the withholding-trained model ----------
-    sec = mu.Sections(m2)
-    X = l1[m2]
-    splits, R = mu.cv_splits(X, y1)
-    P = {(d, s): np.zeros((R, len(y1), 3)) for d in DESIGNS for s in DESIGN_SCENARIOS}
-    for f, (rep, tr, te) in enumerate(splits):
-        for d, rates in DESIGNS.items():
-            Xa, ya = sec.augment(X.iloc[tr], y1[tr], seed=config.SEED + f, rates=rates)  # same seeds as step 4
-            model = mu.make_model("HistGB", n_train=len(Xa)).fit(Xa, ya)
-            for s, hidden in DESIGN_SCENARIOS.items():
-                P[(d, s)][rep, te] = model.predict_proba(sec.as_withheld(X.iloc[te], sec.mask(len(te), hidden)))
-    sets = {f"{d} | {s}": v.mean(axis=0) for (d, s), v in P.items()}
-    rows, _ = mu.bootstrap_compare(y1, sets)
-    for r in rows:
-        r["design"], r["hidden_at_test_time"] = r.pop("feature_set").split(" | ")
-    design = pd.DataFrame(rows)
-    front = ["design", "hidden_at_test_time", "n"]
-    design = design[front + [c for c in design.columns if c not in front]]
-    design.to_csv(config.TABLES_DIR / "controls_withholding_design.csv", index=False)
-    print(design[front + ["accuracy", "accuracy_ci_low", "accuracy_ci_high", "macro_auc"]].to_string(index=False))
+    withholding_designs(l1[m2], y1, mu.Sections(m2))
     mu.log("4 withholding design done", t0)
 
     # ---------- 5. Leakage demonstration ----------

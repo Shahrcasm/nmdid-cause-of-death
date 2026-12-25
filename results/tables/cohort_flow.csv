@@ -7,7 +7,6 @@ step,count
 5a. Excluded from Level 1: cardiac_conflict,39
 5b. Excluded from Level 1: other causes,31
 6. Level 1 cohort (cardiac / drug_alcohol / injury),1380
-6b. Excluded from Level 2: injury with unclear manner,18
-6c. Excluded from Level 2: injury coded manner 'Natural',2
+6b. Excluded from Level 2: injury with unclear or natural manner,20
 7. Level 2 cohort (injury: accident / homicide / suicide),487
 8. Level 3 cohort (injury homicide: gunshot vs stab),137

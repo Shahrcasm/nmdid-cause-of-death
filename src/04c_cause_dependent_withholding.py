@@ -74,14 +74,13 @@ def draw_mask(y_part, p_class, pattern, n_sections, rng):
 def fit_matched(sec, X_tr, y_tr, p_class, pattern, seed):
     """Withholding-trained model whose training copies follow the cause-dependent pattern:
     the records as they are plus as many withheld copies as in the default design."""
-    rng = np.random.default_rng(seed)
-    n_tr, k = len(X_tr), len(sec.names)
-    parts = [sec.as_withheld(X_tr, np.zeros((n_tr, k), dtype=bool))]
-    for _ in mu.WITHHOLD_RATES:
-        parts.append(sec.as_withheld(X_tr, draw_mask(y_tr, p_class, pattern, k, rng)))
-    Xa = pd.concat(parts, ignore_index=True)
-    ya = np.tile(y_tr, len(mu.WITHHOLD_RATES) + 1)
-    return mu.make_model("HistGB", n_train=len(Xa)).fit(Xa, ya)
+    def copies(X, y, s):
+        rng, k = np.random.default_rng(s), len(sec.names)
+        parts = [sec.as_withheld(X, np.zeros((len(X), k), dtype=bool))]
+        for _ in mu.WITHHOLD_RATES:
+            parts.append(sec.as_withheld(X, draw_mask(y, p_class, pattern, k, rng)))
+        return pd.concat(parts, ignore_index=True), np.tile(y, len(parts))
+    return mu.fit_on_copies(X_tr, y_tr, copies, seed)
 
 
 def est_ci(point, draws, nd=3):

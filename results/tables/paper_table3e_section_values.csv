@@ -1,10 +1,10 @@
 section,rank,"Shapley value, accuracy points (95% CI)",gain as the only section (points),loss when only it is hidden (points),dedicated model: gain alone / loss when hidden (points),"Shapley value, log-loss reduction"
-Drinking,1,2.9 (1.7 to 4.1),0.3 (-1.7 to 2.2),3.4 (1.7 to 5.1),1.7 / 5.1,0.0283
-Tobacco,4,0.3 (-0.3 to 0.9),0.0 (-1.3 to 1.4),0.2 (-0.8 to 1.2),-0.5 / -0.1,0.0025
-Drug use,3,2.2 (1.1 to 3.2),1.2 (-0.4 to 2.8),2.2 (0.7 to 3.6),0.5 / 2.1,0.0224
-Marital status,7,-0.4 (-0.9 to 0.2),-1.0 (-2.2 to 0.2),-0.1 (-1.2 to 0.9),-0.4 / -0.1,-0.0014
-Body size (BMI),8,-1.5 (-2.9 to -0.1),-3.4 (-5.9 to -0.9),-1.2 (-3.0 to 0.7),-2.8 / 0.0,-0.0302
-"Education, work, diet",6,-0.3 (-0.8 to 0.1),-0.9 (-2.0 to 0.1),-0.4 (-1.3 to 0.6),-0.9 / 0.2,-0.0040
-Diagnoses,2,2.5 (1.1 to 3.9),1.3 (-0.9 to 3.7),2.6 (0.8 to 4.3),-0.1 / 2.2,0.0422
-Past injuries and surgery,5,-0.2 (-0.7 to 0.2),-0.7 (-1.7 to 0.2),-0.1 (-1.0 to 0.9),-1.8 / 0.4,-0.0038
-All eight sections (total),,5.4 (2.4 to 8.5),,,,0.0559
+Drinking,1,3.1 (1.8 to 4.3),0.6 (-1.1 to 2.2),4.1 (2.3 to 5.9),1.7 / 5.1,0.0275
+Tobacco,4,0.4 (-0.2 to 0.9),0.3 (-1.0 to 1.5),0.4 (-0.7 to 1.4),-0.5 / -0.1,0.0035
+Drug use,3,2.1 (1.1 to 3.2),1.2 (-0.4 to 3.0),2.1 (0.7 to 3.5),0.5 / 2.1,0.0237
+Marital status,6,-0.1 (-0.6 to 0.4),-0.5 (-1.6 to 0.6),0.0 (-0.9 to 0.9),-0.4 / -0.1,0.0005
+Body size (BMI),8,-1.0 (-2.3 to 0.3),-2.8 (-4.9 to -0.5),-1.2 (-2.8 to 0.5),-2.8 / 0.0,-0.0080
+"Education, work, diet",7,-0.1 (-0.5 to 0.2),-0.6 (-1.5 to 0.3),0.0 (-0.9 to 0.8),-0.9 / 0.2,-0.0007
+Diagnoses,2,2.5 (1.2 to 3.9),0.4 (-1.7 to 2.6),3.2 (1.3 to 5.0),-0.1 / 2.2,0.0384
+Past injuries and surgery,5,-0.1 (-0.5 to 0.3),-0.5 (-1.6 to 0.5),0.4 (-0.4 to 1.2),-1.8 / 0.4,-0.0021
+All eight sections (total),,6.8 (3.8 to 9.9),,,,0.0828

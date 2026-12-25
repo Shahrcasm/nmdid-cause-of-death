@@ -75,16 +75,18 @@ if __name__ == "__main__":
     out_dir.mkdir(exist_ok=True)
     joblib.dump(bundle, out_dir / "demo_models.joblib")
 
-    # Aggregate logistic-regression weights for the GitHub-only fallback (standard models only).
+    # Aggregate logistic-regression weights for the GitHub-only fallback (standard models only). The coefficients are
+    # converted to the original scale of the inputs, because the scaling means would show how many people have each item.
     def pack_logreg(pipe, cols, name, classes):
         imp, scl, clf = pipe.named_steps["imputer"], pipe.named_steps["scaler"], pipe.named_steps["clf"]
+        coef = clf.coef_ / scl.scale_
+        intercept = clf.intercept_ - coef @ scl.mean_
         rows = []
         for idx, col in enumerate(cols):
-            r = {"model_id": name, "feature": col, "impute_median": float(imp.statistics_[idx]),
-                 "scale_mean": float(scl.mean_[idx]), "scale_std": float(scl.scale_[idx])}
+            r = {"model_id": name, "feature": col, "impute_median": float(imp.statistics_[idx])}
             for c_i, c_name in enumerate(classes):
-                r[f"coef_{c_name}"] = float(clf.coef_[c_i, idx])
-                r[f"intercept_{c_name}"] = float(clf.intercept_[c_i])
+                r[f"coef_{c_name}"] = float(coef[c_i, idx])
+                r[f"intercept_{c_name}"] = float(intercept[c_i])
             rows.append(r)
         return rows
 

@@ -1,0 +1,13 @@
+group,age_from,age_to,n,estimate,natural_cardiac_pct,drug_alcohol_pct,injury_pct
+men near the median age,43,53,241,observed share of deaths,29.0,40.2,30.7
+men near the median age,43,53,241,"standard model, hidden sections read as blank",38.6,10.0,51.5
+men near the median age,43,53,241,dedicated age-and-sex model,29.0,40.2,30.8
+men near the median age,43,53,241,withholding-trained model,28.0,40.3,31.7
+women near the median age,43,53,91,observed share of deaths,18.7,53.8,27.5
+women near the median age,43,53,91,"standard model, hidden sections read as blank",27.0,17.0,55.9
+women near the median age,43,53,91,dedicated age-and-sex model,20.2,52.8,27.1
+women near the median age,43,53,91,withholding-trained model,23.0,52.3,24.6
+all adults,18,,1380,observed share of deaths,27.0,36.2,36.7
+all adults,18,,1380,"standard model, hidden sections read as blank",28.6,10.9,60.5
+all adults,18,,1380,dedicated age-and-sex model,27.4,36.2,36.4
+all adults,18,,1380,withholding-trained model,27.2,35.7,37.2

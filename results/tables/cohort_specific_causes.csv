@@ -1,0 +1,18 @@
+field,level1,value,n
+primary_cause_of_death,drug_alcohol,Ethanol (alcohol) intoxication,199
+primary_cause_of_death,drug_alcohol,"Substance intoxication (drug, poison, alcohol, etc.)",301
+primary_cause_of_death,injury,Gunshot wound of,126
+primary_cause_of_death,injury,Hanging,6
+primary_cause_of_death,injury,"Head and neck injuries (cervical, cranio-, cerebral)",125
+primary_cause_of_death,injury,"Multiple injuries (fractures, lacerations to internal organs)",125
+primary_cause_of_death,injury,"Stab wound (slash, penetrating cut)",125
+primary_cause_of_death,natural_cardiac,Cardiac arrhythmia,198
+primary_cause_of_death,natural_cardiac,Hypertension (hypertensive cardiovascular disease),175
+intent,drug_alcohol,accident,446
+intent,drug_alcohol,suicide,42
+intent,drug_alcohol,unclear or natural,12
+intent,injury,accident,215
+intent,injury,homicide,157
+intent,injury,suicide,115
+intent,injury,unclear or natural,20
+intent,natural_cardiac,natural,373

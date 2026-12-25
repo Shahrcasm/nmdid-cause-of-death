@@ -1,0 +1,7 @@
+held_out_probabilities,complete_standard,complete_withholding_trained,none_read_as_blank,none_dedicated_age_sex,none_withholding_trained,total_loss,information_loss,misreading_loss,misreading_share,mean_accuracy_standard,mean_accuracy_withholding_trained,mean_gain_over_standard,n_withholding_trained_better,gain_with_0_sections,gain_with_1_sections,gain_with_2_sections,gain_with_3_sections,gain_with_4_sections,gain_with_5_sections,gain_with_6_sections,gain_with_7_sections,gain_with_8_sections
+repetition 1,0.587,0.5826,0.429,0.4928,0.5174,0.158,0.0942,0.0638,0.4037,0.5167,0.5385,0.0218,196,0.0884,0.0601,0.0406,0.0289,0.0199,0.0124,0.0056,-0.001,-0.0043
+repetition 2,0.579,0.5783,0.4239,0.4978,0.5181,0.1551,0.0812,0.0739,0.4766,0.5177,0.5396,0.0218,204,0.0942,0.064,0.0417,0.0285,0.0186,0.0114,0.0075,0.0049,-0.0007
+repetition 3,0.5572,0.5565,0.4275,0.4928,0.521,0.1297,0.0645,0.0652,0.5028,0.5056,0.5276,0.022,232,0.0935,0.057,0.0395,0.0288,0.0201,0.0126,0.0069,0.0036,-0.0007
+repetition 4,0.5819,0.5783,0.4232,0.508,0.5159,0.1587,0.0739,0.0848,0.5342,0.5175,0.5344,0.0169,186,0.0928,0.0634,0.0418,0.025,0.0127,0.0047,0.0001,-0.0016,-0.0036
+repetition 5,0.5826,0.5688,0.4225,0.4855,0.5072,0.1601,0.0971,0.063,0.3937,0.511,0.5295,0.0185,178,0.0848,0.0611,0.0405,0.0257,0.0156,0.0082,0.0021,-0.0054,-0.0138
+averaged over the repetitions,0.5855,0.5942,0.429,0.513,0.5261,0.1565,0.0725,0.0841,0.537,0.5208,0.5479,0.0271,252,0.0971,0.0658,0.0448,0.0318,0.0237,0.0188,0.0157,0.013,0.0087

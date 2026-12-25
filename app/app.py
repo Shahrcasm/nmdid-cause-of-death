@@ -38,21 +38,18 @@ st.set_page_config(page_title="Cause of Death from Incomplete Records", page_ico
 # Models
 # ---------------------------------------------------------------------------
 class AggregateLogRegModel:
-    """Logistic regression rebuilt from aggregate weights (median imputation, scaling, coefficients)."""
+    """Logistic regression rebuilt from aggregate weights (median imputation, coefficients on the original scale)."""
 
     def __init__(self, df_sub, classes):
         self.cols = df_sub["feature"].tolist()
         self.medians = df_sub["impute_median"].values.astype(float)
-        self.means = df_sub["scale_mean"].values.astype(float)
-        self.stds = df_sub["scale_std"].values.astype(float)
         self.coefs = np.column_stack([df_sub[f"coef_{c}"].values.astype(float) for c in classes])
         self.intercepts = np.array([float(df_sub[f"intercept_{c}"].iloc[0]) for c in classes])
 
     def predict_proba(self, X_df):
         x = X_df[self.cols].values.astype(float)
         x = np.where(np.isnan(x), self.medians, x)
-        z = (x - self.means) / np.where(self.stds == 0, 1.0, self.stds)
-        logits = z @ self.coefs + self.intercepts
+        logits = x @ self.coefs + self.intercepts
         logits = logits - logits.max(axis=1, keepdims=True)
         e = np.exp(logits)
         return e / e.sum(axis=1, keepdims=True)
@@ -434,9 +431,14 @@ with tab_cmp:
         st.dataframe(pd.DataFrame(rows), hide_index=True, width="stretch")
         st.markdown("**Probabilities for each cause**")
         st.dataframe(pd.DataFrame(prob_rows), hide_index=True, width="stretch")
-        st.caption("The standard model reads a removed section as one the investigator left blank; the withholding-trained "
-                   "model reads it as not available. In held-out tests with every section removed, the withholding-trained "
-                   "model kept 52.8% accuracy against 42.9% for the standard model.")
+        note = ("The standard model reads a removed section as one the investigator left blank; the withholding-trained "
+                "model reads it as not available.")
+        hidden = load_table("missing_withheld_scenarios.csv")
+        if hidden is not None:
+            kept = hidden[hidden["hidden_at_test_time"] == "Everything except age and sex"].set_index("handling")["accuracy"]
+            note += (f" In held-out tests with every section removed, the withholding-trained model kept "
+                     f"{100 * kept['withheld_model']:.1f}% accuracy against {100 * kept['not_recorded']:.1f}% for the standard model.")
+        st.caption(note)
 
 # ---------------- Results dashboard ----------------
 with tab_res:

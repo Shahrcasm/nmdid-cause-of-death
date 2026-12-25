@@ -19,26 +19,26 @@ standard_left_blank,same sections withheld,6,28,89.9,90.0,90.1,0,2.0,2.11,2.27,0
 standard_left_blank,same sections withheld,7,8,89.9,90.0,90.0,0,2.0,2.06,2.2,0.07,18.4
 standard_left_blank,same sections withheld,8,1,90.0,90.0,90.0,0,1.99,1.99,1.99,0.0,20.4
 standard_left_blank,same sections withheld,0 to 7 (any section unavailable),255,89.9,90.0,90.2,0,2.0,2.21,2.39,0.22,15.0
-withheld_model,complete records,0,1,95.4,95.4,95.4,0,2.44,2.44,2.44,0.45,2.1
-withheld_model,complete records,1,8,91.7,94.5,95.4,0,2.27,2.37,2.44,0.38,4.8
-withheld_model,complete records,2,28,90.8,93.7,95.0,0,2.17,2.29,2.41,0.3,7.3
-withheld_model,complete records,3,56,90.2,92.8,94.3,0,2.09,2.23,2.39,0.24,9.7
-withheld_model,complete records,4,70,89.9,91.9,94.0,0,2.03,2.18,2.35,0.19,11.9
-withheld_model,complete records,5,56,89.8,90.8,93.6,0,2.01,2.13,2.27,0.14,14.0
-withheld_model,complete records,6,28,89.7,90.5,92.7,0,2.0,2.08,2.21,0.09,16.2
-withheld_model,complete records,7,8,89.6,90.2,91.9,0,1.99,2.03,2.09,0.04,18.4
-withheld_model,complete records,8,1,90.0,90.0,90.0,0,1.99,1.99,1.99,0.0,20.8
-withheld_model,complete records,0 to 7 (any section unavailable),255,89.6,91.9,95.4,0,1.99,2.18,2.44,0.19,11.8
-withheld_model,same sections withheld,0,1,90.0,90.0,90.0,0,2.2,2.2,2.2,0.21,11.7
-withheld_model,same sections withheld,1,8,89.9,90.0,90.0,0,2.04,2.17,2.22,0.18,12.0
-withheld_model,same sections withheld,2,28,89.9,90.0,90.1,0,2.0,2.14,2.23,0.15,12.8
-withheld_model,same sections withheld,3,56,89.9,90.0,90.1,0,1.98,2.11,2.23,0.12,14.1
-withheld_model,same sections withheld,4,70,89.8,90.0,90.1,0,1.98,2.09,2.22,0.1,15.4
-withheld_model,same sections withheld,5,56,89.9,90.0,90.1,0,1.97,2.06,2.2,0.07,16.8
-withheld_model,same sections withheld,6,28,89.9,90.0,90.0,0,1.96,2.03,2.15,0.04,18.2
-withheld_model,same sections withheld,7,8,89.9,90.0,90.0,0,1.97,2.01,2.08,0.02,19.6
-withheld_model,same sections withheld,8,1,90.0,90.0,90.0,0,1.99,1.99,1.99,0.0,20.8
-withheld_model,same sections withheld,0 to 7 (any section unavailable),255,89.8,90.0,90.1,0,1.96,2.09,2.23,0.1,15.4
+withheld_model,complete records,0,1,94.9,94.9,94.9,0,2.4,2.4,2.4,0.39,2.5
+withheld_model,complete records,1,8,92.3,94.2,94.9,0,2.25,2.33,2.4,0.32,4.8
+withheld_model,complete records,2,28,91.5,93.3,94.8,0,2.17,2.27,2.39,0.26,7.0
+withheld_model,complete records,3,56,91.0,92.5,94.5,0,2.1,2.22,2.37,0.21,9.0
+withheld_model,complete records,4,70,90.7,91.9,94.3,0,2.05,2.18,2.33,0.17,10.9
+withheld_model,complete records,5,56,90.4,91.4,93.3,0,2.03,2.14,2.25,0.13,12.7
+withheld_model,complete records,6,28,90.0,90.9,92.4,0,2.02,2.09,2.18,0.08,14.5
+withheld_model,complete records,7,8,89.7,90.5,91.6,0,2.02,2.05,2.09,0.04,16.4
+withheld_model,complete records,8,1,89.9,89.9,89.9,0,2.01,2.01,2.01,0.0,18.3
+withheld_model,complete records,0 to 7 (any section unavailable),255,89.7,92.0,94.9,0,2.02,2.18,2.4,0.17,10.8
+withheld_model,same sections withheld,0,1,90.1,90.1,90.1,0,2.2,2.2,2.2,0.19,10.4
+withheld_model,same sections withheld,1,8,90.0,90.1,90.1,0,2.06,2.16,2.2,0.15,11.6
+withheld_model,same sections withheld,2,28,89.9,90.0,90.1,0,2.02,2.12,2.2,0.11,12.8
+withheld_model,same sections withheld,3,56,89.9,90.0,90.1,0,1.98,2.09,2.19,0.08,14.0
+withheld_model,same sections withheld,4,70,89.9,90.0,90.1,0,1.98,2.07,2.17,0.06,15.3
+withheld_model,same sections withheld,5,56,89.9,90.0,90.1,0,1.98,2.05,2.15,0.04,16.3
+withheld_model,same sections withheld,6,28,89.9,90.0,90.0,0,1.98,2.04,2.12,0.03,17.2
+withheld_model,same sections withheld,7,8,89.9,90.0,90.0,0,1.99,2.03,2.1,0.02,17.8
+withheld_model,same sections withheld,8,1,89.9,89.9,89.9,0,2.01,2.01,2.01,0.0,18.3
+withheld_model,same sections withheld,0 to 7 (any section unavailable),255,89.9,90.0,90.1,0,1.98,2.08,2.2,0.07,15.1
 dedicated,same sections withheld,0,1,90.0,90.0,90.0,0,2.24,2.24,2.24,0.25,8.2
 dedicated,same sections withheld,1,8,89.9,89.9,90.0,0,2.09,2.17,2.22,0.18,10.3
 dedicated,same sections withheld,2,4,89.9,89.9,90.0,0,2.08,2.15,2.22,0.16,11.9

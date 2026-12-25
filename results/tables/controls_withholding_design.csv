@@ -1,13 +1,17 @@
-design,hidden_at_test_time,n,macro_auc,macro_auc_ci_low,macro_auc_ci_high,accuracy,accuracy_ci_low,accuracy_ci_high,bal_acc,bal_acc_ci_low,bal_acc_ci_high,macro_f1,macro_f1_ci_low,macro_f1_ci_high,brier,brier_ci_low,brier_ci_high
-"default: rates 0.15, 0.3, 0.5, 0.75, 1.0",nothing hidden,1380,0.77,0.752,0.788,0.582,0.555,0.607,0.582,0.554,0.607,0.581,0.554,0.607,0.544,0.521,0.569
-"default: rates 0.15, 0.3, 0.5, 0.75, 1.0",all lifestyle sections hidden,1380,0.729,0.71,0.747,0.527,0.501,0.552,0.534,0.507,0.559,0.534,0.507,0.558,0.567,0.549,0.586
-"default: rates 0.15, 0.3, 0.5, 0.75, 1.0",all medical sections hidden,1380,0.746,0.726,0.764,0.556,0.529,0.58,0.554,0.528,0.579,0.553,0.526,0.578,0.567,0.545,0.592
-"default: rates 0.15, 0.3, 0.5, 0.75, 1.0",everything hidden except age and sex,1380,0.696,0.676,0.714,0.528,0.5,0.553,0.527,0.5,0.553,0.526,0.497,0.551,0.588,0.572,0.605
-single rate 0.5,nothing hidden,1380,0.77,0.751,0.788,0.584,0.557,0.608,0.585,0.558,0.61,0.584,0.558,0.609,0.543,0.518,0.57
-single rate 0.5,all lifestyle sections hidden,1380,0.723,0.704,0.742,0.522,0.495,0.548,0.525,0.498,0.551,0.527,0.499,0.552,0.573,0.554,0.593
-single rate 0.5,all medical sections hidden,1380,0.745,0.725,0.764,0.539,0.512,0.564,0.54,0.513,0.565,0.537,0.51,0.562,0.568,0.545,0.593
-single rate 0.5,everything hidden except age and sex,1380,0.697,0.677,0.717,0.5,0.473,0.525,0.503,0.477,0.53,0.502,0.476,0.528,0.593,0.575,0.611
-no fully hidden copy: rates 0.15 to 0.75,nothing hidden,1380,0.77,0.751,0.788,0.578,0.551,0.602,0.577,0.55,0.602,0.577,0.55,0.601,0.544,0.52,0.57
-no fully hidden copy: rates 0.15 to 0.75,all lifestyle sections hidden,1380,0.729,0.71,0.747,0.525,0.5,0.552,0.532,0.506,0.557,0.531,0.505,0.557,0.567,0.548,0.586
-no fully hidden copy: rates 0.15 to 0.75,all medical sections hidden,1380,0.745,0.725,0.764,0.551,0.525,0.576,0.549,0.522,0.574,0.547,0.521,0.573,0.567,0.544,0.592
-no fully hidden copy: rates 0.15 to 0.75,everything hidden except age and sex,1380,0.699,0.678,0.717,0.524,0.499,0.551,0.524,0.498,0.55,0.523,0.496,0.549,0.587,0.571,0.604
+design,hidden_at_test_time,n,macro_auc,macro_auc_ci_low,macro_auc_ci_high,accuracy,accuracy_ci_low,accuracy_ci_high,bal_acc,bal_acc_ci_low,bal_acc_ci_high,macro_f1,macro_f1_ci_low,macro_f1_ci_high,brier,brier_ci_low,brier_ci_high,log_loss,calibration_slope_min,calibration_slope_max,boosting_iterations_median,boosting_iterations_min,boosting_iterations_max
+"default: rates 0.15, 0.3, 0.5, 0.75, 1.0",nothing hidden,1380,0.776,0.757,0.793,0.594,0.567,0.62,0.595,0.568,0.621,0.594,0.567,0.62,0.527,0.506,0.549,0.875,0.82,0.91,23,17,35
+"default: rates 0.15, 0.3, 0.5, 0.75, 1.0",all lifestyle sections hidden,1380,0.732,0.713,0.75,0.525,0.497,0.55,0.531,0.505,0.557,0.53,0.502,0.555,0.562,0.546,0.58,0.919,0.8,0.99,23,17,35
+"default: rates 0.15, 0.3, 0.5, 0.75, 1.0",all medical sections hidden,1380,0.753,0.733,0.772,0.561,0.535,0.587,0.559,0.534,0.586,0.558,0.533,0.585,0.549,0.529,0.57,0.909,0.82,0.87,23,17,35
+"default: rates 0.15, 0.3, 0.5, 0.75, 1.0",everything hidden except age and sex,1380,0.701,0.681,0.72,0.526,0.499,0.551,0.527,0.5,0.552,0.524,0.495,0.548,0.583,0.568,0.6,0.958,0.83,0.99,23,17,35
+single rate 0.5,nothing hidden,1380,0.777,0.759,0.795,0.599,0.572,0.625,0.6,0.573,0.627,0.599,0.572,0.626,0.524,0.503,0.545,0.871,0.83,0.92,21,16,34
+single rate 0.5,all lifestyle sections hidden,1380,0.735,0.717,0.753,0.525,0.501,0.551,0.532,0.507,0.557,0.531,0.506,0.556,0.559,0.543,0.577,0.915,0.87,0.97,21,16,34
+single rate 0.5,all medical sections hidden,1380,0.756,0.737,0.775,0.57,0.542,0.596,0.569,0.541,0.595,0.568,0.54,0.594,0.546,0.525,0.567,0.905,0.84,0.89,21,16,34
+single rate 0.5,everything hidden except age and sex,1380,0.705,0.685,0.724,0.522,0.496,0.547,0.525,0.499,0.55,0.52,0.493,0.545,0.582,0.567,0.598,0.954,0.83,1.0,21,16,34
+no fully hidden copy: rates 0.15 to 0.75,nothing hidden,1380,0.775,0.756,0.793,0.599,0.574,0.625,0.6,0.574,0.627,0.599,0.573,0.625,0.528,0.507,0.551,0.878,0.8,0.89,25,18,30
+no fully hidden copy: rates 0.15 to 0.75,all lifestyle sections hidden,1380,0.734,0.715,0.752,0.522,0.496,0.547,0.528,0.502,0.553,0.527,0.501,0.551,0.561,0.543,0.579,0.917,0.81,0.97,25,18,30
+no fully hidden copy: rates 0.15 to 0.75,all medical sections hidden,1380,0.752,0.733,0.77,0.564,0.539,0.59,0.564,0.538,0.589,0.562,0.536,0.588,0.55,0.531,0.572,0.911,0.8,0.86,25,18,30
+no fully hidden copy: rates 0.15 to 0.75,everything hidden except age and sex,1380,0.703,0.683,0.722,0.525,0.498,0.55,0.526,0.499,0.552,0.523,0.494,0.549,0.583,0.568,0.599,0.957,0.83,0.99,25,18,30
+"default rates, early stopping judged on random rows",nothing hidden,1380,0.77,0.752,0.788,0.582,0.555,0.607,0.582,0.554,0.607,0.581,0.554,0.607,0.544,0.521,0.569,0.916,0.58,0.68,50,50,50
+"default rates, early stopping judged on random rows",all lifestyle sections hidden,1380,0.729,0.71,0.747,0.527,0.501,0.552,0.534,0.507,0.559,0.534,0.507,0.558,0.567,0.549,0.586,0.931,0.65,0.8,50,50,50
+"default rates, early stopping judged on random rows",all medical sections hidden,1380,0.746,0.726,0.764,0.556,0.529,0.58,0.554,0.528,0.579,0.553,0.526,0.578,0.567,0.545,0.592,0.951,0.59,0.65,50,50,50
+"default rates, early stopping judged on random rows",everything hidden except age and sex,1380,0.696,0.676,0.714,0.528,0.5,0.553,0.527,0.5,0.553,0.526,0.497,0.551,0.588,0.572,0.605,0.972,0.7,0.85,50,50,50

@@ -1,29 +1,29 @@
 section_a,section_b,interaction_accuracy,interaction_accuracy_ci_low,interaction_accuracy_ci_high,interaction_log_loss,interaction_log_loss_ci_low,interaction_log_loss_ci_high,reading
-Drinking,Tobacco,0.0002,-0.006,0.0064,-0.0001,-0.0041,0.0036,no clear interaction
-Drinking,Drug use,0.0013,-0.0073,0.0104,-0.005,-0.0108,0.0005,no clear interaction
-Drinking,Marital status,-0.0005,-0.0049,0.0042,-0.0011,-0.0026,0.0005,no clear interaction
-Drinking,Body size (BMI),0.0127,0.0015,0.0243,0.0082,0.0018,0.0141,complementary
-Drinking,"Education, work, diet",0.0011,-0.0033,0.0055,0.001,-0.0012,0.003,no clear interaction
-Drinking,Diagnoses,0.0146,0.0047,0.025,0.0017,-0.0037,0.0068,complementary
-Drinking,Past injuries and surgery,0.0018,-0.0023,0.0064,0.0014,-0.0008,0.0036,no clear interaction
-Tobacco,Drug use,-0.002,-0.0068,0.0025,-0.0033,-0.006,-0.0007,no clear interaction
-Tobacco,Marital status,0.0013,-0.002,0.0047,0.0012,-0.0001,0.0025,no clear interaction
-Tobacco,Body size (BMI),0.0053,-0.0014,0.0121,0.0004,-0.0032,0.0042,no clear interaction
-Tobacco,"Education, work, diet",0.0012,-0.0023,0.0049,0.0021,-0.001,0.0059,no clear interaction
-Tobacco,Diagnoses,-0.0028,-0.0083,0.0032,-0.0058,-0.0087,-0.0029,no clear interaction
-Tobacco,Past injuries and surgery,-0.0011,-0.0044,0.0025,0.0002,-0.0015,0.0019,no clear interaction
-Drug use,Marital status,0.0025,-0.0014,0.0066,-0.0001,-0.0015,0.0014,no clear interaction
-Drug use,Body size (BMI),0.0021,-0.0077,0.0123,0.0018,-0.0029,0.0063,no clear interaction
-Drug use,"Education, work, diet",0.0013,-0.0026,0.0055,0.0031,0.001,0.0057,no clear interaction
-Drug use,Diagnoses,0.0018,-0.0064,0.0093,-0.004,-0.0069,-0.0006,no clear interaction
-Drug use,Past injuries and surgery,0.0024,-0.0014,0.0062,0.0001,-0.0013,0.0015,no clear interaction
-Marital status,Body size (BMI),-0.0006,-0.0066,0.0053,-0.0,-0.0023,0.0021,no clear interaction
-Marital status,"Education, work, diet",0.0001,-0.0026,0.0029,-0.0002,-0.0011,0.0009,no clear interaction
-Marital status,Diagnoses,0.0033,-0.0028,0.0094,0.0014,-0.0009,0.0038,no clear interaction
-Marital status,Past injuries and surgery,0.0025,-0.0005,0.0055,-0.0001,-0.0011,0.0008,no clear interaction
-Body size (BMI),"Education, work, diet",0.0034,-0.0015,0.0085,0.002,-0.0008,0.005,no clear interaction
-Body size (BMI),Diagnoses,-0.0023,-0.0156,0.011,-0.004,-0.0116,0.0035,no clear interaction
-Body size (BMI),Past injuries and surgery,0.0019,-0.0029,0.0067,0.0011,-0.0013,0.0037,no clear interaction
-"Education, work, diet",Diagnoses,-0.0006,-0.0054,0.0035,0.0023,-0.0002,0.0051,no clear interaction
-"Education, work, diet",Past injuries and surgery,-0.0008,-0.004,0.0023,0.0001,-0.0012,0.0016,no clear interaction
-Diagnoses,Past injuries and surgery,-0.0009,-0.0059,0.0042,-0.002,-0.0046,0.0006,no clear interaction
+Drinking,Tobacco,0.0008,-0.005,0.0064,-0.0008,-0.0029,0.0014,no clear interaction
+Drinking,Drug use,-0.0061,-0.0158,0.0029,-0.0047,-0.0099,0.0001,no clear interaction
+Drinking,Marital status,0.0009,-0.0029,0.0046,-0.0005,-0.0017,0.0005,no clear interaction
+Drinking,Body size (BMI),0.0179,0.0095,0.0275,0.0073,0.0031,0.0113,complementary
+Drinking,"Education, work, diet",0.0013,-0.0025,0.0049,0.0005,-0.0006,0.0017,no clear interaction
+Drinking,Diagnoses,0.0156,0.0047,0.0266,0.0023,-0.0016,0.0062,complementary
+Drinking,Past injuries and surgery,0.0052,0.0015,0.0089,0.0013,0.0002,0.0023,complementary
+Tobacco,Drug use,-0.0029,-0.0083,0.0025,-0.0027,-0.0046,-0.0006,no clear interaction
+Tobacco,Marital status,0.002,-0.0008,0.0053,0.0004,-0.0003,0.0011,no clear interaction
+Tobacco,Body size (BMI),0.0001,-0.006,0.0055,0.0003,-0.0018,0.0024,no clear interaction
+Tobacco,"Education, work, diet",0.003,-0.0007,0.0067,0.0017,0.0,0.0036,no clear interaction
+Tobacco,Diagnoses,-0.0027,-0.0094,0.0035,-0.0053,-0.0074,-0.0031,no clear interaction
+Tobacco,Past injuries and surgery,0.0005,-0.0024,0.0031,-0.0004,-0.0014,0.0005,no clear interaction
+Drug use,Marital status,-0.0001,-0.0039,0.0037,-0.0003,-0.001,0.0005,no clear interaction
+Drug use,Body size (BMI),0.0016,-0.0073,0.0108,0.0021,-0.0008,0.0053,no clear interaction
+Drug use,"Education, work, diet",0.0047,0.0015,0.0083,0.0025,0.0012,0.004,complementary
+Drug use,Diagnoses,0.0117,0.0034,0.0207,-0.0028,-0.0048,-0.0008,complementary
+Drug use,Past injuries and surgery,-0.0002,-0.0035,0.0034,0.0005,-0.0002,0.0012,no clear interaction
+Marital status,Body size (BMI),-0.004,-0.0097,0.0012,-0.0001,-0.0016,0.0013,no clear interaction
+Marital status,"Education, work, diet",0.0015,-0.0008,0.0038,-0.0,-0.0005,0.0004,no clear interaction
+Marital status,Diagnoses,0.0037,-0.0013,0.0085,0.0007,-0.0008,0.0024,no clear interaction
+Marital status,Past injuries and surgery,0.0012,-0.002,0.0043,-0.0002,-0.0008,0.0004,no clear interaction
+Body size (BMI),"Education, work, diet",-0.0017,-0.0056,0.0022,-0.0003,-0.0019,0.0014,no clear interaction
+Body size (BMI),Diagnoses,0.0009,-0.0131,0.0145,-0.0018,-0.0076,0.0036,no clear interaction
+Body size (BMI),Past injuries and surgery,0.0005,-0.0034,0.0046,0.0002,-0.0011,0.0016,no clear interaction
+"Education, work, diet",Diagnoses,-0.0027,-0.0064,0.0012,0.0008,-0.0007,0.0024,no clear interaction
+"Education, work, diet",Past injuries and surgery,-0.0002,-0.0026,0.0023,0.0003,-0.0005,0.0012,no clear interaction
+Diagnoses,Past injuries and surgery,0.0018,-0.0027,0.0064,-0.0012,-0.003,0.0005,no clear interaction

@@ -1,0 +1,18 @@
+comparison,withheld_or_group,n,accuracy_standard,accuracy_standard_ci_low,accuracy_standard_ci_high,macro_auc_standard,accuracy_without_indicator,accuracy_without_indicator_ci_low,accuracy_without_indicator_ci_high,macro_auc_without_indicator,accuracy_with_indicator,accuracy_with_indicator_ci_low,accuracy_with_indicator_ci_high,macro_auc_with_indicator,with_minus_without,with_minus_without_ci_low,with_minus_without_ci_high,without_minus_standard,without_minus_standard_ci_low,without_minus_standard_ci_high
+sections withheld,nothing withheld,1380,0.586,0.558,0.612,0.776,0.581,0.554,0.606,0.769,0.594,0.567,0.62,0.776,0.013,-0.004,0.03,-0.004,-0.024,0.014
+sections withheld,Drinking,1380,0.54,0.512,0.565,0.748,0.547,0.521,0.572,0.749,0.553,0.528,0.577,0.753,0.006,-0.009,0.022,0.007,-0.013,0.03
+sections withheld,Tobacco,1380,0.585,0.559,0.611,0.773,0.588,0.562,0.613,0.769,0.591,0.564,0.617,0.775,0.003,-0.012,0.018,0.003,-0.017,0.022
+sections withheld,Drug use,1380,0.566,0.541,0.593,0.756,0.57,0.543,0.593,0.756,0.573,0.546,0.598,0.76,0.003,-0.014,0.018,0.004,-0.016,0.023
+sections withheld,Marital status,1380,0.583,0.557,0.609,0.776,0.575,0.549,0.6,0.769,0.594,0.567,0.62,0.776,0.02,0.004,0.036,-0.009,-0.026,0.01
+sections withheld,Body size (BMI),1380,0.569,0.542,0.596,0.759,0.58,0.553,0.606,0.772,0.607,0.578,0.632,0.776,0.026,0.005,0.046,0.012,-0.016,0.038
+sections withheld,"Education, work, diet",1380,0.584,0.557,0.609,0.775,0.582,0.555,0.607,0.77,0.594,0.567,0.62,0.775,0.012,-0.004,0.028,-0.002,-0.021,0.018
+sections withheld,Diagnoses,1380,0.551,0.523,0.577,0.752,0.557,0.53,0.582,0.75,0.562,0.536,0.588,0.753,0.005,-0.008,0.02,0.007,-0.014,0.026
+sections withheld,Past injuries and surgery,1380,0.583,0.556,0.608,0.776,0.575,0.548,0.599,0.77,0.591,0.564,0.616,0.777,0.016,0.001,0.032,-0.009,-0.028,0.011
+sections withheld,All lifestyle sections,1380,0.496,0.47,0.522,0.701,0.53,0.504,0.555,0.73,0.525,0.497,0.55,0.732,-0.005,-0.022,0.012,0.033,0.002,0.062
+sections withheld,All medical sections,1380,0.547,0.52,0.574,0.751,0.557,0.531,0.582,0.749,0.561,0.535,0.587,0.753,0.004,-0.009,0.017,0.01,-0.011,0.03
+sections withheld,Everything except age and sex,1380,0.429,0.402,0.455,0.663,0.517,0.491,0.543,0.699,0.526,0.499,0.551,0.701,0.009,-0.004,0.021,0.088,0.055,0.122
+"records as collected, by sections left blank",none,140,0.586,0.507,0.667,,0.579,0.496,0.657,,0.593,0.507,0.669,,0.014,-0.04,0.067,-0.007,-0.075,0.055
+"records as collected, by sections left blank",1 to 3,152,0.539,0.456,0.623,,0.539,0.456,0.624,,0.559,0.478,0.642,,0.02,-0.019,0.062,0.0,-0.049,0.046
+"records as collected, by sections left blank",4 or 5,324,0.667,0.615,0.712,,0.642,0.588,0.69,,0.664,0.611,0.711,,0.022,-0.007,0.05,-0.025,-0.059,0.009
+"records as collected, by sections left blank",6,278,0.576,0.519,0.632,,0.608,0.548,0.664,,0.59,0.531,0.646,,-0.018,-0.055,0.02,0.032,-0.011,0.071
+"records as collected, by sections left blank",7 or 8,486,0.551,0.505,0.594,,0.539,0.492,0.581,,0.562,0.515,0.608,,0.023,-0.006,0.053,-0.012,-0.044,0.023

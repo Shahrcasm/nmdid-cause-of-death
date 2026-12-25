@@ -76,11 +76,11 @@ Level1,marital_separated,1380,,0.23,0.890701629005491,1.29,1.01,0.91445367244563
 Level1,lift_yes,1380,,0.25,0.8811943484504936,1.12,0.98,0.9144536724456375,False
 Level1,diet_convenience_food,1380,,0.14,0.9321040229641304,1.04,1.19,0.9321040229641304,False
 Level1,marital_missing,1380,,0.14,0.9315757477558,1.02,0.97,0.9321040229641304,False
-Level1,tobtype_unknown_if_ever_used_tobacco,1380,not modelled: 9 positives,,,,,,False
-Level1,drug_hallucinogens,1380,not modelled: 1 positives,,,,,,False
-Level1,drug_other_psychoactive_substances,1380,not modelled: 6 positives,,,,,,False
-Level1,marital_married_spouse_not_in_household,1380,not modelled: 6 positives,,,,,,False
-Level1,diet_weight_reduction,1380,not modelled: 8 positives,,,,,,False
-Level1,diet_overeating,1380,not modelled: 7 positives,,,,,,False
-Level1,diet_vegetarian,1380,not modelled: 3 positives,,,,,,False
-Level1,dx_hiv_aids,1380,not modelled: 4 positives,,,,,,False
+Level1,tobtype_unknown_if_ever_used_tobacco,1380,not modelled: fewer than 10 people with or without the factor,,,,,,False
+Level1,drug_hallucinogens,1380,not modelled: fewer than 10 people with or without the factor,,,,,,False
+Level1,drug_other_psychoactive_substances,1380,not modelled: fewer than 10 people with or without the factor,,,,,,False
+Level1,marital_married_spouse_not_in_household,1380,not modelled: fewer than 10 people with or without the factor,,,,,,False
+Level1,diet_weight_reduction,1380,not modelled: fewer than 10 people with or without the factor,,,,,,False
+Level1,diet_overeating,1380,not modelled: fewer than 10 people with or without the factor,,,,,,False
+Level1,diet_vegetarian,1380,not modelled: fewer than 10 people with or without the factor,,,,,,False
+Level1,dx_hiv_aids,1380,not modelled: fewer than 10 people with or without the factor,,,,,,False

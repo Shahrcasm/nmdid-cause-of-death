@@ -1,11 +1,15 @@
 characteristic,natural_cardiac,drug_alcohol,injury,all
 "People, n",373,500,507,1380
-"Age, median (IQR)",59 (51-68),43 (34-52),42 (29-56),
+"Age, median (IQR)",59 (51-68),43 (34-52),42 (29-56),48 (34-59)
 "Male, %",69.4,64.8,77.3,70.7
-"Recorded: drinking, %",37.0,52.6,33.3,41.3
-"Recorded: tobacco, %",34.9,28.6,17.8,26.3
-"Recorded: drug_use, %",16.6,35.4,12.2,21.8
-"Recorded: diagnosis, %",59.8,43.2,26.2,41.4
+"White, %",86.1,74.8,69.8,76.0
+"Native American, %",5.6,20.2,23.9,17.6
+"Black or other race, %",8.3,5.0,6.3,6.4
+"Hispanic or Latino, %",22.3,36.8,29.6,30.2
+"Recorded: drinking, %",35.9,51.8,32.9,40.6
+"Recorded: tobacco, %",34.0,27.8,17.4,25.7
+"Recorded: drug_use, %",27.3,37.6,17.8,27.5
+"Recorded: diagnosis, %",58.7,42.6,24.7,40.4
 "Recorded: medications, %",50.1,45.4,12.6,34.6
 "Recorded: marital, %",32.2,26.6,27.6,28.5
 "Recorded: nok_interview, %",20.6,16.4,14.6,16.9

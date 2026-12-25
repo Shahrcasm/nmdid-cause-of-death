@@ -48,39 +48,39 @@ Level2,drug_cannabinoids,487,,0.22,0.8960956317591232,1.04,0.81,0.95453665122167
 Level2,tobuse_heavy_tobacco_user,487,,0.09,0.9571857890962743,0.94,0.83,0.9576187604640317,False
 Level2,drink_low_risk,487,,0.15,0.9293302913415612,1.12,1.2,0.9576187604640317,False
 Level2,diet_convenience_food,487,,0.09,0.9576187604640317,0.81,0.95,0.9576187604640317,False
-Level2,drink_previous_high_risk,487,not modelled: 8 positives,,,,,,False
-Level2,drink_unknown_if_ever_drank,487,not modelled: 2 positives,,,,,,False
-Level2,tobtype_chew_tobacco,487,not modelled: 5 positives,,,,,,False
-Level2,tobtype_tobacco_user_type_unknown,487,not modelled: 3 positives,,,,,,False
-Level2,tobtype_unknown_if_ever_used_tobacco,487,not modelled: 2 positives,,,,,,False
-Level2,tobuse_current_everyday_tobacco_user,487,not modelled: 6 positives,,,,,,False
-Level2,tobuse_current_some_day_tobacco_user,487,not modelled: 2 positives,,,,,,False
-Level2,tobuse_light_tobacco_user,487,not modelled: 6 positives,,,,,,False
-Level2,tobuse_former_tobacco_user,487,not modelled: 5 positives,,,,,,False
-Level2,drug_opiods,487,not modelled: 9 positives,,,,,,False
-Level2,drug_other_stimulants,487,not modelled: 8 positives,,,,,,False
-Level2,drug_sedative_hypnotics_depressants,487,not modelled: 1 positives,,,,,,False
-Level2,drug_hallucinogens,487,not modelled: 0 positives,,,,,,False
-Level2,drug_other_psychoactive_substances,487,not modelled: 2 positives,,,,,,False
-Level2,drug_former,487,not modelled: 9 positives,,,,,,False
-Level2,marital_married_spouse_not_in_household,487,not modelled: 1 positives,,,,,,False
-Level2,marital_separated,487,not modelled: 6 positives,,,,,,False
-Level2,marital_widowed,487,not modelled: 7 positives,,,,,,False
-Level2,diet_weight_reduction,487,not modelled: 3 positives,,,,,,False
-Level2,diet_overeating,487,not modelled: 2 positives,,,,,,False
-Level2,diet_vegetarian,487,not modelled: 1 positives,,,,,,False
-Level2,dx_diabetes_type_i,487,not modelled: 3 positives,,,,,,False
-Level2,dx_coronary_artery_disease,487,not modelled: 1 positives,,,,,,False
-Level2,dx_hyperlipedimia,487,not modelled: 9 positives,,,,,,False
-Level2,dx_copd,487,not modelled: 3 positives,,,,,,False
-Level2,dx_asthma,487,not modelled: 7 positives,,,,,,False
-Level2,dx_hepatitis_c,487,not modelled: 8 positives,,,,,,False
-Level2,dx_cirrhosis_of_the_liver,487,not modelled: 7 positives,,,,,,False
-Level2,dx_stroke,487,not modelled: 7 positives,,,,,,False
-Level2,dx_chronic_heart_failure,487,not modelled: 1 positives,,,,,,False
-Level2,dx_non_epileptic_seizures,487,not modelled: 3 positives,,,,,,False
-Level2,dx_epilepsy,487,not modelled: 0 positives,,,,,,False
-Level2,dx_schizophrenia,487,not modelled: 3 positives,,,,,,False
-Level2,dx_dementia,487,not modelled: 2 positives,,,,,,False
-Level2,dx_myocardial_infarction,487,not modelled: 2 positives,,,,,,False
-Level2,dx_hiv_aids,487,not modelled: 1 positives,,,,,,False
+Level2,drink_previous_high_risk,487,not modelled: fewer than 10 people with or without the factor,,,,,,False
+Level2,drink_unknown_if_ever_drank,487,not modelled: fewer than 10 people with or without the factor,,,,,,False
+Level2,tobtype_chew_tobacco,487,not modelled: fewer than 10 people with or without the factor,,,,,,False
+Level2,tobtype_tobacco_user_type_unknown,487,not modelled: fewer than 10 people with or without the factor,,,,,,False
+Level2,tobtype_unknown_if_ever_used_tobacco,487,not modelled: fewer than 10 people with or without the factor,,,,,,False
+Level2,tobuse_current_everyday_tobacco_user,487,not modelled: fewer than 10 people with or without the factor,,,,,,False
+Level2,tobuse_current_some_day_tobacco_user,487,not modelled: fewer than 10 people with or without the factor,,,,,,False
+Level2,tobuse_light_tobacco_user,487,not modelled: fewer than 10 people with or without the factor,,,,,,False
+Level2,tobuse_former_tobacco_user,487,not modelled: fewer than 10 people with or without the factor,,,,,,False
+Level2,drug_opiods,487,not modelled: fewer than 10 people with or without the factor,,,,,,False
+Level2,drug_other_stimulants,487,not modelled: fewer than 10 people with or without the factor,,,,,,False
+Level2,drug_sedative_hypnotics_depressants,487,not modelled: fewer than 10 people with or without the factor,,,,,,False
+Level2,drug_hallucinogens,487,not modelled: fewer than 10 people with or without the factor,,,,,,False
+Level2,drug_other_psychoactive_substances,487,not modelled: fewer than 10 people with or without the factor,,,,,,False
+Level2,drug_former,487,not modelled: fewer than 10 people with or without the factor,,,,,,False
+Level2,marital_married_spouse_not_in_household,487,not modelled: fewer than 10 people with or without the factor,,,,,,False
+Level2,marital_separated,487,not modelled: fewer than 10 people with or without the factor,,,,,,False
+Level2,marital_widowed,487,not modelled: fewer than 10 people with or without the factor,,,,,,False
+Level2,diet_weight_reduction,487,not modelled: fewer than 10 people with or without the factor,,,,,,False
+Level2,diet_overeating,487,not modelled: fewer than 10 people with or without the factor,,,,,,False
+Level2,diet_vegetarian,487,not modelled: fewer than 10 people with or without the factor,,,,,,False
+Level2,dx_diabetes_type_i,487,not modelled: fewer than 10 people with or without the factor,,,,,,False
+Level2,dx_coronary_artery_disease,487,not modelled: fewer than 10 people with or without the factor,,,,,,False
+Level2,dx_hyperlipedimia,487,not modelled: fewer than 10 people with or without the factor,,,,,,False
+Level2,dx_copd,487,not modelled: fewer than 10 people with or without the factor,,,,,,False
+Level2,dx_asthma,487,not modelled: fewer than 10 people with or without the factor,,,,,,False
+Level2,dx_hepatitis_c,487,not modelled: fewer than 10 people with or without the factor,,,,,,False
+Level2,dx_cirrhosis_of_the_liver,487,not modelled: fewer than 10 people with or without the factor,,,,,,False
+Level2,dx_stroke,487,not modelled: fewer than 10 people with or without the factor,,,,,,False
+Level2,dx_chronic_heart_failure,487,not modelled: fewer than 10 people with or without the factor,,,,,,False
+Level2,dx_non_epileptic_seizures,487,not modelled: fewer than 10 people with or without the factor,,,,,,False
+Level2,dx_epilepsy,487,not modelled: fewer than 10 people with or without the factor,,,,,,False
+Level2,dx_schizophrenia,487,not modelled: fewer than 10 people with or without the factor,,,,,,False
+Level2,dx_dementia,487,not modelled: fewer than 10 people with or without the factor,,,,,,False
+Level2,dx_myocardial_infarction,487,not modelled: fewer than 10 people with or without the factor,,,,,,False
+Level2,dx_hiv_aids,487,not modelled: fewer than 10 people with or without the factor,,,,,,False

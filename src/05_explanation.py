@@ -7,7 +7,8 @@
   B. Complete cases: people with drinking, tobacco and diagnoses all recorded.
   C. Factor associations: univariate tests and age- and sex-adjusted
      multinomial models (one factor at a time), Benjamini-Hochberg FDR.
-  D. TreeSHAP on held-out folds (random forest, M2).
+  D. TreeSHAP on held-out folds for the main model (gradient boosting, M2),
+     with the rank of each input in the random forest as a check.
 
 Outputs: tables/explanation_regimes.csv, explanation_gain_shares.csv,
          factors_univariate_level{1,2}.csv, factors_adjusted_level{1,2}.csv,
@@ -25,7 +26,6 @@ import matplotlib.pyplot as plt
 from scipy.stats import chi2_contingency, kruskal, chi2 as chi2_dist
 from statsmodels.stats.multitest import multipletests
 import statsmodels.api as sm
-from sklearn.model_selection import StratifiedKFold
 import shap
 import config
 import model_utils as mu
@@ -46,9 +46,12 @@ REGIME_LABELS = {
 
 
 MIN_EVENTS = 10
+SMALL_CELL = 5
 
 
 def run_univariate_tests(df, label_col, classes, factor_cols, level_label):
+    """Chi-square (yes/no factors) or Kruskal-Wallis test per factor, BH-FDR. A percentage that stands for
+    1 to 4 people is suppressed, together with the statistics from which it could be worked out."""
     rows = []
     for col in factor_cols:
         if col in mu.CONTINUOUS_COLS:
@@ -60,7 +63,7 @@ def run_univariate_tests(df, label_col, classes, factor_cols, level_label):
             for c in classes:
                 vals = df.loc[df[label_col] == c, col].dropna()
                 row[c + "_rate_or_mean"] = round(float(vals.mean()), 2) if len(vals) else np.nan
-            rows.append(row)
+            rows.append({**row, "small": False})
             continue
         table = pd.crosstab(df[label_col], df[col])
         if table.shape[0] < 2 or table.shape[1] < 2:
@@ -71,13 +74,16 @@ def run_univariate_tests(df, label_col, classes, factor_cols, level_label):
         age_p = kruskal(age_pos, age_neg)[1] if len(age_pos) >= 3 and len(age_neg) >= 3 else np.nan
         row = {"level": level_label, "feature": col, "test_type": "chi2_binary",
                "stat": round(float(chi2), 2), "p_raw": float(p_val), "age_kruskal_p": age_p}
+        small = ((table > 0) & (table < SMALL_CELL)).any(axis=1)          # 1 to 4 people with or without the factor
         for c in classes:
-            row[c + "_rate_or_mean"] = round(100.0 * float(df.loc[df[label_col] == c, col].mean()), 1)
-        rows.append(row)
+            row[c + "_rate_or_mean"] = "suppressed" if small[c] else round(100.0 * float(df.loc[df[label_col] == c, col].mean()), 1)
+        rows.append({**row, "small": small.any()})
     out = pd.DataFrame(rows)
     reject, p_fdr, _, _ = multipletests(out["p_raw"].values, alpha=0.05, method="fdr_bh")
     out["p_fdr_bh"], out["sig_fdr_05"] = p_fdr, reject
-    return out.sort_values("p_fdr_bh")
+    statistics = ["stat", "p_raw", "age_kruskal_p", "p_fdr_bh"]
+    out[statistics] = out[statistics].mask(out.pop("small"))
+    return out.sort_values(["p_fdr_bh", "feature"], na_position="last")
 
 
 def _fit_mnlogit(y, X):
@@ -111,7 +117,7 @@ def run_adjusted_tests(df, label_col, classes, factor_cols, level_label):
             x_in = x[keep]
             n_pos = int(x_in.sum())
             if n_pos < MIN_EVENTS or (len(x_in) - n_pos) < MIN_EVENTS:
-                note = f"not modelled: {n_pos} positives"
+                note = f"not modelled: fewer than {MIN_EVENTS} people with or without the factor"
         row = {"level": level_label, "feature": col, "n_used": int(keep.sum()), "note": note,
                "lr_chi2": np.nan, "p_raw": np.nan}
         for c in classes[1:]:
@@ -140,43 +146,57 @@ def run_adjusted_tests(df, label_col, classes, factor_cols, level_label):
     return out.sort_values("p_fdr_bh", na_position="last")
 
 
-def oof_folds(X, y):
-    skf = StratifiedKFold(n_splits=5, shuffle=True, random_state=config.SEED)
-    return list(skf.split(X, y))
+def mean_abs_shap(X, y, n_classes, model_name, splits):
+    """Mean |SHAP| per input and class (TreeSHAP); every person is explained only
+    by models that did not see them. Gradient boosting is explained on its raw
+    score (log-odds scale), the random forest on the probability scale."""
+    total, explained = np.zeros((X.shape[1], n_classes)), 0
+    for _, tr, te in splits:
+        model = mu.make_model(model_name, n_train=len(tr)).fit(X.iloc[tr], y[tr])
+        X_te = X.iloc[te]
+        if model_name == "RF":
+            X_te = pd.DataFrame(model.named_steps["imputer"].transform(X_te), columns=X.columns)
+            model = model.named_steps["clf"]
+        sv = shap.TreeExplainer(model).shap_values(X_te)
+        arr = np.stack(sv, axis=-1) if isinstance(sv, list) else np.asarray(sv)   # (people, inputs, classes)
+        total += np.abs(arr).sum(axis=0)
+        explained += len(te)
+    return total / explained
 
 
-def run_shap_analysis(df, label_col, classes, feature_cols):
-    """Mean |SHAP| per class from TreeSHAP applied to each person's held-out fold model."""
-    class_to_int = {c: i for i, c in enumerate(classes)}
-    X, y = df[feature_cols], df[label_col].map(class_to_int).values
-    abs_sum = np.zeros((len(feature_cols), len(classes)))
-    for tr, te in oof_folds(X, y):
-        model = mu.make_model("RF").fit(X.iloc[tr], y[tr])
-        X_te = pd.DataFrame(model.named_steps["imputer"].transform(X.iloc[te]), columns=feature_cols)
-        sv = shap.TreeExplainer(model.named_steps["clf"]).shap_values(X_te)
-        arr = np.stack(sv, axis=-1) if isinstance(sv, list) else np.asarray(sv)   # (n, f, c)
-        abs_sum += np.abs(arr).sum(axis=0)
-    mean_abs = abs_sum / len(y)
-    shap_df = pd.DataFrame({"feature": feature_cols})
-    for i, c in enumerate(classes):
-        shap_df["mean_abs_shap_" + c] = mean_abs[:, i]
-    shap_df["mean_abs_shap_overall"] = mean_abs.mean(axis=1)
-    shap_df = shap_df.sort_values("mean_abs_shap_overall", ascending=False)
-    shap_df.to_csv(config.TABLES_DIR / "explanation_shap.csv", index=False)
-
+def plot_shap(shap_df, classes):
     top = shap_df.head(15).iloc[::-1]
-    fig, ax = plt.subplots(figsize=(8, 6))
+    fig, ax = plt.subplots(figsize=(9.5, 6))
     left = np.zeros(len(top))
     for c in classes:
         vals = top["mean_abs_shap_" + c].values
         ax.barh(top["feature"], vals, left=left, label=mu.CLASS_LABELS.get(c, c))
         left += vals
-    ax.set_xlabel("Mean |SHAP value| on out-of-fold predictions (Random Forest, M2)")
-    ax.set_title("Which inputs move the estimate most (top 15, held-out people)")
+    ax.set_xlabel("Mean |SHAP value|, log-odds scale (gradient boosting, all inputs)")
+    ax.set_title("Inputs that move the estimate most (held-out people)")
     ax.legend(); ax.grid(axis="x", linestyle="--", alpha=0.5)
     plt.tight_layout()
     plt.savefig(config.FIGURES_DIR / "explanation_shap.png", dpi=150)
     plt.close(fig)
+
+
+def run_shap_analysis(df, label_col, classes, feature_cols):
+    """Which inputs move the main model most, on the folds of the main analysis
+    (all repetitions). The random forest (first repetition) is a check on the order."""
+    class_to_int = {c: i for i, c in enumerate(classes)}
+    X, y = df[feature_cols], df[label_col].map(class_to_int).values
+    splits, n_repeats = mu.cv_splits(X, y)
+    mean_abs = mean_abs_shap(X, y, len(classes), "HistGB", splits)
+    forest = mean_abs_shap(X, y, len(classes), "RF", splits[:len(splits) // n_repeats]).mean(axis=1)
+    shap_df = pd.DataFrame({"feature": feature_cols})
+    for i, c in enumerate(classes):
+        shap_df["mean_abs_shap_" + c] = mean_abs[:, i]
+    shap_df["mean_abs_shap_overall"] = mean_abs.mean(axis=1)
+    shap_df["rank_random_forest"] = pd.Series(-forest).rank(method="min").astype(int)
+    shap_df = shap_df.sort_values("mean_abs_shap_overall", ascending=False, kind="stable")
+    shap_df.to_csv(config.TABLES_DIR / "explanation_shap.csv", index=False, float_format="%.6f")
+
+    plot_shap(shap_df, classes)
     return shap_df
 
 

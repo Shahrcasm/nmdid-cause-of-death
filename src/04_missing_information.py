@@ -196,7 +196,8 @@ if __name__ == "__main__":
         in_tr, in_cal = next(StratifiedKFold(5, shuffle=True, random_state=config.SEED + f).split(X_tr, y[tr]))
         inner = sec.fit_withholding_model(X_tr.iloc[in_tr], y[tr][in_tr], seed=config.SEED + 500 + f)
         T_f = mu.fit_temperature(inner.predict_proba(sec.as_withheld(X_tr.iloc[in_cal], sec.mask(len(in_cal), []))), y[tr][in_cal])
-        temps.append({"repeat": rep + 1, "fold": f % 5 + 1, "temperature": round(T_f, 3)})
+        temps.append({"repeat": rep + 1, "fold": f % 5 + 1, "temperature": round(T_f, 3),
+                      "boosting_iterations_standard": std.n_iter_, "boosting_iterations_withheld": robust.n_iter_})
         p_rob_recal[rep, te] = mu.apply_temperature(robust.predict_proba(sec.as_withheld(X_te, sec.mask(len(te), []))), T_f)
         base = mu.make_model("HistGB", n_train=len(tr)).fit(l1.iloc[tr][m0], y[tr])
         p_base[rep, te] = base.predict_proba(l1.iloc[te][m0])
@@ -553,6 +554,9 @@ if __name__ == "__main__":
     tdf.to_csv(config.TABLES_DIR / "missing_recalibration.csv", index=False)
     print(f"Temperature of the withholding-trained model: mean {tdf['temperature'].mean():.2f} "
           f"(range {tdf['temperature'].min():.2f} to {tdf['temperature'].max():.2f}; above 1 = probabilities softened)")
+    for tag in ("standard", "withheld"):
+        it = tdf[f"boosting_iterations_{tag}"]
+        print(f"Boosting iterations before early stopping, {tag} model: median {it.median():.0f} (range {it.min()} to {it.max()}; limit 50)")
 
     # ---------- Figures ----------
     colors = {"not_recorded": "#c0392b", "imputed": "#e67e22", "multiple_imputation": "#8e44ad",
