@@ -7,9 +7,9 @@ Reliability,Shortlist targeting 95%: coverage reached / average length (of 3),95
 Reliability,Shortlist targeting 99%: coverage reached / average length (of 3),99.2% / 2.69
 Reliability,90% shortlist coverage across bands of blank sections: one threshold / threshold adjusted for blank sections,86.4% to 92.4% / 90.0% to 91.1%
 Reliability,"Calibration slope of the withholding-trained model, before / after recalibration (range over classes)",0.82 to 0.91 / 1.20 to 1.35
-Validation,"Later years (trained to 2014, tested 2015 on): accuracy / macro AUC, all inputs",58.0% / 0.765
-Validation,"Held-out county groups: accuracy / macro AUC, all inputs",56.8% / 0.765
-Validation,Later years: 90% shortlist coverage / average length,92.5% / 2.24
+Validation,"Later years (trained to 2014, tested 2015 on): accuracy / macro AUC, all inputs",57.8% / 0.764
+Validation,"Held-out county groups: accuracy / macro AUC, all inputs",56.8% / 0.768
+Validation,Later years: 90% shortlist coverage / average length,92.7% / 2.24
 Missing information,"Every section hidden: multiple imputation / withholding-trained model, accuracy",49.4% / 52.6%
 Missing information,Accuracy after 2 questions from age and sex: model-chosen / fixed order / random order,53.3% / 51.3% / 51.5%
 Missing information,"Every section hidden, read as left blank: loss / information loss / misreading loss (points)",15.7 / 7.2 / 8.4

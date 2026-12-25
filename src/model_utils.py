@@ -140,6 +140,19 @@ def get_nested_sets(features):
     }
 
 
+def subgroups(df):
+    """The groups in which accuracy is also reported separately: (type, name, boolean mask)."""
+    white = (df[["race_native_american", "race_black", "race_other"]].sum(axis=1) == 0).values
+    return [("sex", "Male", (df["male"] == 1).values), ("sex", "Female", (df["male"] == 0).values),
+            ("age", "18-39", ((df["age_years"] >= 18) & (df["age_years"] < 40)).values),
+            ("age", "40-59", ((df["age_years"] >= 40) & (df["age_years"] < 60)).values),
+            ("age", "60+", (df["age_years"] >= 60).values),
+            ("race", "White", white), ("race", "Native American", (df["race_native_american"] == 1).values),
+            ("race", "Black or other", (~white & (df["race_native_american"] == 0)).values),
+            ("ethnicity", "Hispanic or Latino", (df["ethnicity_hispanic"] == 1).values),
+            ("ethnicity", "Not Hispanic or Latino", (df["ethnicity_hispanic"] == 0).values)]
+
+
 def missingness_blocks(columns):
     """(flag column, value columns) for every recorded block in `columns`."""
     columns = list(columns)

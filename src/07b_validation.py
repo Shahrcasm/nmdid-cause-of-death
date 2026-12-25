@@ -12,15 +12,25 @@
      counties. County only defines the groups and is never a model input.
 
 The year and the county are blocked as inputs; here they only decide who is in
-the training and who is in the test data. Every model is fitted with five random
-seeds and its probabilities are averaged, as the main analysis averages over the
-five repetitions of cross-validation (one fit alone moves accuracy by about a
-point). The seed sets the learners' random state and the withheld sections.
+the training and who is in the test data. Every model is fitted with 50 random
+seeds and its probabilities are averaged: with only 493 later deaths, one fit
+alone moves accuracy by one to two points, and an average of five fits still by
+about one. The seed sets the learners' random state, the people set aside for
+early stopping and the withheld sections.
+
+Run from the repository root (about half a minute per seed). The seeds can be
+divided between processes:
+    .venv\\Scripts\\python.exe -W ignore -u src/07b_validation.py 1-25
+    .venv\\Scripts\\python.exe -W ignore -u src/07b_validation.py 26-50
+Without numbers all 50 seeds are run. One file with the predictions of each seed
+is kept in data/processed (git-ignored); the tables are written as soon as all
+50 are there.
 
 Outputs: tables/validation_temporal.csv, validation_recording_change.csv,
          validation_temporal_shortlists.csv, validation_regional.csv,
          validation_differences.csv, figures/validation.png
 """
+import sys
 import time
 import warnings
 warnings.filterwarnings("ignore")
@@ -36,9 +46,11 @@ import model_utils as mu
 
 C = mu.LEVEL1_CLASSES
 MAIN_SEED = config.SEED
-SEEDS = [42, 1, 2, 3, 4][:config.N_REPEATS]     # the first five seeds of 03b_seed_variation.py
+SEEDS = [42] if config.FAST else list(range(1, 51))     # includes the ten seeds of 03b_seed_variation.py
+BASE = "age and sex only"
 STD, WT = "all inputs (standard model)", "all inputs (withholding-trained model)"
 STD_0, WT_0 = "everything hidden, read as blank (standard model)", "everything hidden (withholding-trained model)"
+INPUTS = [BASE, STD, WT, STD_0, WT_0]           # order of the predictions in the seed files
 PAIRS = [("withholding-trained minus standard, complete records", WT, STD),
          ("withholding-trained minus standard, everything hidden", WT_0, STD_0)]
 N_RANDOM_SPLITS = 3 if config.FAST else 20
@@ -63,46 +75,49 @@ def band_of(n_blank):
     return np.array([next(b for b, lo, hi in BANDS if lo <= v <= hi) for v in n_blank], dtype=object)
 
 
-def fit_set(X, X0, y, sec, seed):
-    return {"std": mu.make_model("HistGB", n_train=len(y)).fit(X, y),
-            "base": mu.make_model("HistGB", n_train=len(y)).fit(X0, y),
-            "withheld": sec.fit_withholding_model(X, y, seed=seed)}
+def seed_file(seed):
+    return config.PROCESSED_DIR / f"validation_seed_{seed}{'_fast' if config.FAST else ''}.npz"
 
 
-def predict_set(models, X, X0, sec):
-    every = sec.mask(len(X), sec.names)
-    return {"age and sex only": models["base"].predict_proba(X0),
-            STD: models["std"].predict_proba(X),
-            WT: models["withheld"].predict_proba(sec.as_withheld(X, sec.mask(len(X), []))),
-            STD_0: models["std"].predict_proba(sec.as_not_recorded(X, every)),
-            WT_0: models["withheld"].predict_proba(sec.as_withheld(X, every))}
+def fit_and_predict(tr, te, seed, l1, y, m0, m2, sec):
+    """The three models fitted to the rows `tr`, and their predictions for `te` in the order of INPUTS."""
+    X, X0 = l1.iloc[te][m2].reset_index(drop=True), l1.iloc[te][m0]
+    std = mu.make_model("HistGB", n_train=len(tr)).fit(l1.iloc[tr][m2], y[tr])
+    base = mu.make_model("HistGB", n_train=len(tr)).fit(l1.iloc[tr][m0], y[tr])
+    withheld = sec.fit_withholding_model(l1.iloc[tr][m2], y[tr], seed=seed)
+    nothing, every = sec.mask(len(te), []), sec.mask(len(te), sec.names)
+    return np.stack([base.predict_proba(X0), std.predict_proba(X), withheld.predict_proba(sec.as_withheld(X, nothing)),
+                     std.predict_proba(sec.as_not_recorded(X, every)), withheld.predict_proba(sec.as_withheld(X, every))])
 
 
-def over_seeds(run):
-    """`run(seed)` for every seed. Returns the averaged probabilities and the single runs."""
-    runs = []
-    for s in SEEDS:
-        config.SEED = s                         # read at call time by mu.make_model
-        runs.append(run(s))
+def one_seed(seed, l1, y, year, splits, folds, m0, m2, sec):
+    """Every prediction of this step for one seed."""
+    config.SEED = seed                          # read at call time by mu.make_model
+    out = {f"after_{last}": fit_and_predict(np.flatnonzero(year <= last), np.flatnonzero(year > last), seed, l1, y, m0, m2, sec)
+           for last in (2014, 2013)}
+    out["random"] = np.stack([[mu.make_model("HistGB", n_train=len(tr)).fit(l1.iloc[tr][cols], y[tr]).predict_proba(l1.iloc[te][cols])
+                               for cols in (m0, m2)] for tr, te in splits])
+    out["counties"] = np.zeros((len(INPUTS), len(y), 3))
+    for tr, te in folds:
+        out["counties"][:, te] = fit_and_predict(tr, te, seed, l1, y, m0, m2, sec)
     config.SEED = MAIN_SEED
-    return {k: np.mean([r[k] for r in runs], axis=0) for k in runs[0]}, runs
+    return out
 
 
-def seed_sd(y, runs, key):
+def seed_sd(y, runs):
     """Standard deviation of accuracy over single fits with different seeds."""
-    return round(float(np.std([mu.accuracy(y, r[key]) for r in runs], ddof=1)), 4) if len(runs) > 1 else np.nan
+    return round(float(np.std([mu.accuracy(y, r) for r in runs], ddof=1)), 4) if len(runs) > 1 else np.nan
 
 
-def later_years(last, l1, y, year, m0, m2, sec):
-    """Every model trained on the deaths up to `last` and tested on all later ones."""
-    tr, te = year <= last, year > last
+def later_years(last, runs, y, year):
+    """Every model trained on the deaths up to `last` and tested on all later ones. `runs`: seeds x inputs x people x causes."""
+    te = year > last
     name = f"trained to {last}, tested {last + 1} on"
-    print(f"Temporal split: {name} ({tr.sum()} and {te.sum()} deaths)")
-    P, runs = over_seeds(lambda s: predict_set(fit_set(l1.loc[tr, m2], l1.loc[tr, m0], y[tr], sec, s),
-                                               l1.loc[te, m2].reset_index(drop=True), l1.loc[te, m0], sec))
-    rows, diffs = mu.bootstrap_compare(y[te], P, reference="age and sex only", pairs=PAIRS)
+    print(f"Temporal split: {name} ({(year <= last).sum()} and {te.sum()} deaths)")
+    P = dict(zip(INPUTS, runs.mean(axis=0)))
+    rows, diffs = mu.bootstrap_compare(y[te], P, reference=BASE, pairs=PAIRS)
     for r in rows:
-        r["accuracy_seed_sd"] = seed_sd(y[te], runs, r["feature_set"])
+        r["accuracy_seed_sd"] = seed_sd(y[te], runs[:, INPUTS.index(r["feature_set"])])
         r["calibration_slope_range"] = "{:.2f} to {:.2f}".format(*[f(calibration_slopes(y[te], P[r["feature_set"]])) for f in (min, max)])
     table = pd.DataFrame(rows).rename(columns={"feature_set": "inputs"})
     table.insert(0, "validation", name)
@@ -111,20 +126,16 @@ def later_years(last, l1, y, year, m0, m2, sec):
     return table, pd.DataFrame(diffs).assign(validation=name)
 
 
-def random_splits(n_train, l1, y, m0, m2):
+def random_splits(runs, splits, y):
     """The same numbers of training and test deaths as in a temporal split, but drawn at random from all years."""
-    probs = {}
-    splits = list(StratifiedShuffleSplit(n_splits=N_RANDOM_SPLITS, train_size=n_train, test_size=len(y) - n_train, random_state=MAIN_SEED).split(l1, y))
-    for i, (tr, te) in enumerate(splits):
-        def run(s):
-            return {name: mu.make_model("HistGB", n_train=n_train).fit(l1.iloc[tr][cols], y[tr]).predict_proba(l1.iloc[te][cols])
-                    for name, cols in [("age and sex only", m0), (STD, m2)]}
-        for name, p in over_seeds(run)[0].items():
-            probs.setdefault(name, []).append((mu.accuracy(y[te], p), mu.fast_ovr_auc(y[te], p)))
-    return pd.DataFrame([{"validation": f"random split of the same size (mean of {N_RANDOM_SPLITS})", "inputs": k, "n": len(y) - n_train,
-                          "accuracy": round(np.mean(v, axis=0)[0], 3), "accuracy_split_sd": round(np.std(v, axis=0, ddof=1)[0], 3),
-                          "macro_auc": round(np.mean(v, axis=0)[1], 3), "macro_auc_split_sd": round(np.std(v, axis=0, ddof=1)[1], 3)}
-                         for k, v in probs.items()])
+    rows = []
+    for j, name in enumerate([BASE, STD]):
+        v = np.array([(mu.accuracy(y[te], runs[:, i, j].mean(axis=0)), mu.fast_ovr_auc(y[te], runs[:, i, j].mean(axis=0)))
+                      for i, (_, te) in enumerate(splits)])
+        rows.append({"validation": f"random split of the same size (mean of {N_RANDOM_SPLITS})", "inputs": name, "n": len(splits[0][1]),
+                     "accuracy": round(v[:, 0].mean(), 3), "accuracy_split_sd": round(v[:, 0].std(ddof=1), 3),
+                     "macro_auc": round(v[:, 1].mean(), 3), "macro_auc_split_sd": round(v[:, 1].std(ddof=1), 3)})
+    return pd.DataFrame(rows)
 
 
 def plot_validation(temporal, regional):
@@ -149,6 +160,12 @@ def plot_validation(temporal, regional):
     plt.close(fig)
 
 
+def seeds_from(args):
+    """Seeds named on the command line, single (7) or as a range (1-25); all of them without arguments."""
+    ends = [a.split("-") for a in args]
+    return [s for e in ends for s in range(int(e[0]), int(e[-1]) + 1)] or SEEDS
+
+
 if __name__ == "__main__":
     t0 = time.time()
     cohort, features = mu.load_data()
@@ -158,26 +175,34 @@ if __name__ == "__main__":
     sec = mu.Sections(m2)
     year = pd.to_numeric(l1["death_year"], errors="coerce").values
     n_blank = sec.not_recorded(l1).sum(axis=1)
+    n_early = int((year <= 2013).sum())
+    splits = list(StratifiedShuffleSplit(n_splits=N_RANDOM_SPLITS, train_size=n_early, test_size=len(y) - n_early, random_state=MAIN_SEED).split(l1, y))
+    folds = list(GroupKFold(n_splits=5).split(l1, y, groups=l1["death_county"].fillna("unknown").values))
+
+    for s in seeds_from(sys.argv[1:]):
+        np.savez(seed_file(s), y=y, **{k: v.astype(np.float32) for k, v in one_seed(s, l1, y, year, splits, folds, m0, m2, sec).items()})
+        mu.log(f"seed {s} done", t0)
+    missing = [s for s in SEEDS if not seed_file(s).exists()]
+    if missing:
+        print(f"Tables not written yet: {len(missing)} of {len(SEEDS)} seeds still missing.")
+        sys.exit()
+    stored = [np.load(seed_file(s)) for s in SEEDS]
+    assert all(np.array_equal(f["y"], y) for f in stored), "seed files belong to another cohort: run all seeds again"
+    R = {k: np.stack([f[k] for f in stored]).astype(float) for k in ["after_2014", "after_2013", "random", "counties"]}
 
     # ---------- A. Later years ----------
-    temporal, diff_t = later_years(2014, l1, y, year, m0, m2, sec)
+    temporal, diff_t = later_years(2014, R["after_2014"], y, year)
     temporal.to_csv(config.TABLES_DIR / "validation_temporal.csv", index=False)
-    change, diff_c = later_years(2013, l1, y, year, m0, m2, sec)          # split where the recording changed
-    change = pd.concat([change, random_splits(int((year <= 2013).sum()), l1, y, m0, m2)], ignore_index=True)
+    change, diff_c = later_years(2013, R["after_2013"], y, year)          # split where the recording changed
+    change = pd.concat([change, random_splits(R["random"], splits, y)], ignore_index=True)
     change.to_csv(config.TABLES_DIR / "validation_recording_change.csv", index=False)
     print(change.tail(2)[["validation", "inputs", "n", "accuracy", "accuracy_split_sd", "macro_auc", "macro_auc_split_sd"]].to_string(index=False))
-    mu.log("A split at the change in recording done", t0)
 
     # Shortlists: model trained to 2013, thresholds from 2014, coverage on 2015 on.
-    fit, cal, te = year <= 2013, year == 2014, year >= 2015
-    yt = y[te]
-    def calibrate(s):
-        std_c = mu.make_model("HistGB", n_train=int(fit.sum())).fit(l1.loc[fit, m2], y[fit])
-        return {"cal": std_c.predict_proba(l1.loc[cal, m2]), "te": std_c.predict_proba(l1.loc[te, m2])}
-    avg, _ = over_seeds(calibrate)
-    p_cal, p_te = avg["cal"], avg["te"]
-    s_cal = 1 - p_cal[np.arange(cal.sum()), y[cal]]
-    b_cal, b_te = band_of(n_blank[cal]), band_of(n_blank[te])
+    p13, y13, b13 = R["after_2013"][:, INPUTS.index(STD)].mean(axis=0), y[year > 2013], band_of(n_blank[year > 2013])
+    cal = year[year > 2013] == 2014
+    p_cal, p_te, yt, b_cal, b_te = p13[cal], p13[~cal], y13[~cal], b13[cal], b13[~cal]
+    s_cal = 1 - p_cal[np.arange(cal.sum()), y13[cal]]
     srows = []
     for alpha in [0.10, 0.05]:
         for method in ["one threshold", "threshold adjusted for blank sections"]:
@@ -199,30 +224,20 @@ if __name__ == "__main__":
     short = pd.DataFrame(srows)
     short.to_csv(config.TABLES_DIR / "validation_temporal_shortlists.csv", index=False)
     print(short.to_string(index=False))
-    mu.log("A later years done", t0)
 
     # ---------- B. Other regions ----------
-    county = l1["death_county"].fillna("unknown").values
-    folds = list(GroupKFold(n_splits=5).split(l1, y, groups=county))
-    pooled = {}
-    pooled_runs = [{} for _ in SEEDS]
+    pooled = dict(zip(INPUTS, R["counties"].mean(axis=0)))
     fold_rows = []
-    for g, (tr_i, te_i) in enumerate(folds):
-        Pg, runs = over_seeds(lambda s: predict_set(fit_set(l1.iloc[tr_i][m2], l1.iloc[tr_i][m0], y[tr_i], sec, s),
-                                                    l1.iloc[te_i][m2].reset_index(drop=True), l1.iloc[te_i][m0], sec))
-        for store, probs in [(pooled, Pg)] + list(zip(pooled_runs, runs)):
-            for k, v in probs.items():
-                store.setdefault(k, np.zeros((len(y), 3)))[te_i] = v
-        mu.log(f"B county group {g + 1} done", t0)
+    for g, (_, te_i) in enumerate(folds):
         counts = np.bincount(y[te_i], minlength=3)
         fold_rows.append({"validation": f"held-out county group {g + 1}", "n": len(te_i),
                           "class_counts": "; ".join(f"{c}: {n if n >= 5 else '<5'}" for c, n in zip(C, counts)),
-                          "accuracy_all_inputs": round(mu.accuracy(y[te_i], Pg[STD]), 3),
-                          "macro_auc_all_inputs": round(mu.fast_ovr_auc(y[te_i], Pg[STD]), 3),
-                          "accuracy_age_sex_only": round(mu.accuracy(y[te_i], Pg["age and sex only"]), 3)})
-    rows, diff_r = mu.bootstrap_compare(y, pooled, reference="age and sex only", pairs=PAIRS)
+                          "accuracy_all_inputs": round(mu.accuracy(y[te_i], pooled[STD][te_i]), 3),
+                          "macro_auc_all_inputs": round(mu.fast_ovr_auc(y[te_i], pooled[STD][te_i]), 3),
+                          "accuracy_age_sex_only": round(mu.accuracy(y[te_i], pooled[BASE][te_i]), 3)})
+    rows, diff_r = mu.bootstrap_compare(y, pooled, reference=BASE, pairs=PAIRS)
     for r in rows:
-        r["accuracy_seed_sd"] = seed_sd(y, pooled_runs, r["feature_set"])
+        r["accuracy_seed_sd"] = seed_sd(y, R["counties"][:, INPUTS.index(r["feature_set"])])
     regional = pd.DataFrame(rows).rename(columns={"feature_set": "inputs"})
     regional.insert(0, "validation", "pooled over held-out county groups")
     regional = pd.concat([regional, pd.DataFrame(fold_rows)], ignore_index=True)

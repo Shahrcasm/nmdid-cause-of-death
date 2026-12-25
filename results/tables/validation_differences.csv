@@ -1,7 +1,7 @@
 validation,comparison,n,accuracy_gain,accuracy_ci_low,accuracy_ci_high,macro_auc_gain,macro_auc_ci_low,macro_auc_ci_high
-"trained to 2014, tested 2015 on","withholding-trained minus standard, complete records",493,-0.045,-0.075,-0.014,-0.001,-0.014,0.012
-"trained to 2014, tested 2015 on","withholding-trained minus standard, everything hidden",493,0.13,0.079,0.183,0.065,0.039,0.09
-"trained to 2013, tested 2014 on","withholding-trained minus standard, complete records",731,-0.011,-0.033,0.008,0.002,-0.009,0.012
-"trained to 2013, tested 2014 on","withholding-trained minus standard, everything hidden",731,0.059,0.014,0.109,0.077,0.052,0.104
-pooled over held-out county groups,"withholding-trained minus standard, complete records",1380,0.012,-0.006,0.031,0.0,-0.008,0.008
-pooled over held-out county groups,"withholding-trained minus standard, everything hidden",1380,0.087,0.054,0.122,0.046,0.033,0.06
+"trained to 2014, tested 2015 on","withholding-trained minus standard, complete records",493,-0.039,-0.063,-0.016,-0.001,-0.012,0.008
+"trained to 2014, tested 2015 on","withholding-trained minus standard, everything hidden",493,0.103,0.045,0.158,0.065,0.04,0.089
+"trained to 2013, tested 2014 on","withholding-trained minus standard, complete records",731,-0.018,-0.037,0.0,-0.004,-0.014,0.005
+"trained to 2013, tested 2014 on","withholding-trained minus standard, everything hidden",731,0.048,0.001,0.097,0.073,0.049,0.1
+pooled over held-out county groups,"withholding-trained minus standard, complete records",1380,0.012,-0.006,0.028,0.001,-0.006,0.008
+pooled over held-out county groups,"withholding-trained minus standard, everything hidden",1380,0.086,0.054,0.119,0.046,0.034,0.06

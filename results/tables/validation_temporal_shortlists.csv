@@ -1,5 +1,5 @@
 target_coverage_pct,method,n_test,n_calibration,coverage_pct,mean_shortlist_size,coverage_pct_none_blank,coverage_pct_1_to_3_blank,coverage_pct_4_or_5_blank,coverage_pct_6_blank,coverage_pct_7_or_8_blank
-90,one threshold,493,238,92.5,2.24,97.3,94.3,92.5,96.8,89.9
-90,threshold adjusted for blank sections,493,238,92.5,2.28,89.2,94.3,98.8,96.8,89.1
-95,one threshold,493,238,95.5,2.46,100.0,94.3,96.2,100.0,93.1
-95,threshold adjusted for blank sections,493,238,95.5,2.56,100.0,100.0,98.8,100.0,91.5
+90,one threshold,493,238,92.7,2.24,97.3,91.4,93.8,97.8,89.9
+90,threshold adjusted for blank sections,493,238,93.3,2.28,89.2,94.3,98.8,100.0,89.5
+95,one threshold,493,238,95.9,2.44,100.0,94.3,96.2,100.0,94.0
+95,threshold adjusted for blank sections,493,238,95.7,2.52,100.0,100.0,98.8,100.0,91.9

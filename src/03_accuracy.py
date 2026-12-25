@@ -152,17 +152,8 @@ if __name__ == "__main__":
 
     # ---------- 4. Subgroups (one model for everyone, evaluated inside each group) ----------
     p0 = probs1["HistGB"]["M0_base"]
-    white = (l1x[["race_native_american", "race_black", "race_other"]].sum(axis=1) == 0).values
-    groups = [("sex", "Male", (l1x["male"] == 1).values), ("sex", "Female", (l1x["male"] == 0).values),
-              ("age", "18-39", ((l1x["age_years"] >= 18) & (l1x["age_years"] < 40)).values),
-              ("age", "40-59", ((l1x["age_years"] >= 40) & (l1x["age_years"] < 60)).values),
-              ("age", "60+", (l1x["age_years"] >= 60).values),
-              ("race", "White", white), ("race", "Native American", (l1x["race_native_american"] == 1).values),
-              ("race", "Black or other", (~white & (l1x["race_native_american"] == 0)).values),
-              ("ethnicity", "Hispanic or Latino", (l1x["ethnicity_hispanic"] == 1).values),
-              ("ethnicity", "Not Hispanic or Latino", (l1x["ethnicity_hispanic"] == 0).values)]
     sg_rows = []
-    for kind, label, mask in groups:
+    for kind, label, mask in mu.subgroups(l1x):
         idx = np.flatnonzero(mask)
         if len(idx) < 50 or len(np.unique(y1[idx])) < 3:
             continue
